@@ -1,0 +1,229 @@
+import { useState, useRef, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { Send, ArrowLeft, Leaf } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { getAIResponse } from "@/lib/ai-assistant";
+
+interface Message {
+  id: string;
+  type: "user" | "bot";
+  content: string;
+  timestamp: Date;
+}
+
+export default function Chat() {
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: "1",
+      type: "bot",
+      content: "Hi there! 👋 I'm your Amiy Naturals AI Care Assistant. I'm here to help with questions about wellness, Ayurveda, digestion, stress, skin, or anything related to your health. What's on your mind today?",
+      timestamp: new Date(),
+    },
+  ]);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!input.trim()) return;
+
+    // Add user message
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      type: "user",
+      content: input,
+      timestamp: new Date(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setInput("");
+    setIsLoading(true);
+
+    // Simulate bot response delay
+    setTimeout(() => {
+      const botMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        type: "bot",
+        content: getAIResponse(input),
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, botMessage]);
+      setIsLoading(false);
+    }, 500);
+
+    inputRef.current?.focus();
+  };
+
+  return (
+    <div className="h-screen flex flex-col bg-background">
+      {/* Header */}
+      <header className="border-b border-border bg-white sticky top-0 z-40 shadow-sm">
+        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="p-2 hover:bg-secondary/20 rounded-lg transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5 text-muted-foreground" />
+            </Link>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                <Leaf className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="font-semibold text-foreground text-sm">Amiy Naturals</p>
+                <p className="text-xs text-muted-foreground">Wellness Assistant</p>
+              </div>
+            </div>
+          </div>
+          
+          <button className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition">
+            Info
+          </button>
+        </div>
+      </header>
+
+      {/* Chat Messages */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+          {messages.map((message) => (
+            <div
+              key={message.id}
+              className={cn(
+                "flex gap-3 animate-fade-in",
+                message.type === "user" ? "justify-end" : "justify-start"
+              )}
+            >
+              {message.type === "bot" && (
+                <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <Leaf className="w-5 h-5 text-primary" />
+                </div>
+              )}
+              
+              <div
+                className={cn(
+                  "max-w-md lg:max-w-lg px-4 py-3 rounded-lg",
+                  message.type === "user"
+                    ? "bg-primary text-white rounded-br-none"
+                    : "bg-secondary/20 text-foreground rounded-bl-none border border-secondary/30"
+                )}
+              >
+                <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                  {message.content}
+                </p>
+                <p className={cn(
+                  "text-xs mt-2",
+                  message.type === "user"
+                    ? "text-white/70"
+                    : "text-muted-foreground"
+                )}>
+                  {message.timestamp.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </p>
+              </div>
+            </div>
+          ))}
+
+          {isLoading && (
+            <div className="flex gap-3 justify-start">
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                <Leaf className="w-5 h-5 text-primary" />
+              </div>
+              <div className="bg-secondary/20 text-foreground rounded-lg rounded-bl-none px-4 py-3 border border-secondary/30">
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce delay-100"></div>
+                  <div className="w-2 h-2 bg-primary rounded-full animate-bounce delay-200"></div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+      </div>
+
+      {/* Input Area */}
+      <div className="border-t border-border bg-white sticky bottom-0">
+        <div className="max-w-4xl mx-auto px-4 py-4">
+          <form onSubmit={handleSendMessage} className="flex gap-3">
+            <input
+              ref={inputRef}
+              type="text"
+              placeholder="Ask me anything about wellness, Ayurveda, or our products..."
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              disabled={isLoading}
+              className={cn(
+                "flex-1 px-4 py-3 rounded-lg border border-border bg-white",
+                "text-foreground placeholder-muted-foreground",
+                "focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent",
+                "disabled:opacity-50 disabled:cursor-not-allowed",
+                "transition-all"
+              )}
+            />
+            <button
+              type="submit"
+              disabled={isLoading || !input.trim()}
+              className={cn(
+                "px-4 py-3 rounded-lg font-semibold transition-all",
+                "flex items-center justify-center gap-2",
+                "bg-primary hover:bg-primary/90 text-white",
+                "disabled:opacity-50 disabled:cursor-not-allowed",
+                "shadow-sm hover:shadow-md"
+              )}
+            >
+              <Send className="w-4 h-4" />
+              <span className="hidden sm:inline">Send</span>
+            </button>
+          </form>
+
+          {/* Quick Actions */}
+          <div className="mt-4 pt-4 border-t border-border/50">
+            <p className="text-xs text-muted-foreground mb-3">Quick topics:</p>
+            <div className="flex flex-wrap gap-2">
+              {[
+                "Period Pain Relief",
+                "Better Digestion",
+                "Stress & Sleep",
+                "Glowing Skin",
+                "Muscle Care",
+              ].map((topic) => (
+                <button
+                  key={topic}
+                  type="button"
+                  onClick={() => setInput(topic)}
+                  className={cn(
+                    "px-3 py-1 rounded-full text-xs font-medium",
+                    "bg-secondary/20 text-primary border border-secondary/30",
+                    "hover:bg-secondary/30 transition-colors"
+                  )}
+                >
+                  {topic}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Footer Note */}
+          <p className="text-xs text-muted-foreground mt-4 text-center">
+            💚 Not a doctor — for serious concerns, consult a healthcare professional
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

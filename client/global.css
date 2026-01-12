@@ -1,0 +1,145 @@
+/** @import must precede all other statements */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /**
+   * Tailwind CSS theme
+   * tailwind.config.ts expects the following color variables to be expressed as HSL values.
+   * A different format will require also updating the theme in tailwind.config.ts.
+  */
+  :root {
+    --background: 48 45% 96%;
+    --foreground: 158 28% 19%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 158 28% 19%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 158 28% 19%;
+
+    --primary: 158 28% 35%;
+    --primary-foreground: 48 45% 96%;
+
+    --secondary: 30 55% 75%;
+    --secondary-foreground: 158 28% 19%;
+
+    --muted: 48 30% 85%;
+    --muted-foreground: 158 20% 45%;
+
+    --accent: 18 80% 58%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 48 30% 90%;
+    --input: 0 0% 100%;
+    --ring: 158 28% 35%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 158 28% 19%;
+
+    --sidebar-primary: 158 28% 35%;
+
+    --sidebar-primary-foreground: 0 0% 100%;
+
+    --sidebar-accent: 30 55% 75%;
+
+    --sidebar-accent-foreground: 158 28% 19%;
+
+    --sidebar-border: 48 30% 90%;
+
+    --sidebar-ring: 158 28% 35%;
+  }
+
+  .dark {
+    --background: 158 30% 15%;
+    --foreground: 48 45% 96%;
+
+    --card: 158 30% 22%;
+    --card-foreground: 48 45% 96%;
+
+    --popover: 158 30% 22%;
+    --popover-foreground: 48 45% 96%;
+
+    --primary: 158 28% 50%;
+    --primary-foreground: 158 30% 15%;
+
+    --secondary: 30 55% 60%;
+    --secondary-foreground: 158 30% 15%;
+
+    --muted: 158 20% 35%;
+    --muted-foreground: 48 20% 70%;
+
+    --accent: 18 80% 65%;
+    --accent-foreground: 158 30% 15%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 158 20% 30%;
+    --input: 158 30% 28%;
+    --ring: 158 28% 50%;
+    --sidebar-background: 158 30% 18%;
+    --sidebar-foreground: 48 45% 96%;
+    --sidebar-primary: 158 28% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 30 55% 60%;
+    --sidebar-accent-foreground: 158 30% 15%;
+    --sidebar-border: 158 20% 30%;
+    --sidebar-ring: 158 28% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  :where(p, span, li, h1, h2, h3, h4, h5, h6, a, button, label, td, th) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  pre,
+  code {
+    overflow-x: auto;
+    white-space: pre;
+  }
+}
+
+@layer utilities {
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.3s ease-out;
+  }
+
+  .delay-100 {
+    animation-delay: 0.1s;
+  }
+
+  .delay-200 {
+    animation-delay: 0.2s;
+  }
+}
