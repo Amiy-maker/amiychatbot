@@ -23,7 +23,10 @@ export async function fetchTableData(tableName: string) {
 /**
  * Example: Insert data into a Supabase table
  */
-export async function insertData(tableName: string, record: Record<string, any>) {
+export async function insertData(
+  tableName: string,
+  record: Record<string, any>,
+) {
   try {
     const { data, error } = await supabase
       .from(tableName)
@@ -48,7 +51,7 @@ export async function insertData(tableName: string, record: Record<string, any>)
 export async function updateData(
   tableName: string,
   id: string | number,
-  updates: Record<string, any>
+  updates: Record<string, any>,
 ) {
   try {
     const { data, error } = await supabase
@@ -74,10 +77,7 @@ export async function updateData(
  */
 export async function deleteData(tableName: string, id: string | number) {
   try {
-    const { error } = await supabase
-      .from(tableName)
-      .delete()
-      .eq("id", id);
+    const { error } = await supabase.from(tableName).delete().eq("id", id);
 
     if (error) {
       console.error(`Error deleting from ${tableName}:`, error);
@@ -97,7 +97,7 @@ export async function deleteData(tableName: string, id: string | number) {
 export function subscribeToTable(
   tableName: string,
   onData: (data: any) => void,
-  onError?: (error: any) => void
+  onError?: (error: any) => void,
 ) {
   const channel = supabase
     .channel(`${tableName}-changes`)
@@ -110,7 +110,7 @@ export function subscribeToTable(
       },
       (payload) => {
         onData(payload);
-      }
+      },
     )
     .subscribe((status, err) => {
       if (err) {
