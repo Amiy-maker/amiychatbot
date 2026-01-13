@@ -43,7 +43,9 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log("📤 Proxying request to Hugging Face API...");
+    console.log("📤 Proxying request to Hugging Face Router API...");
+    console.log(`📝 Input length: ${body.inputs.length} characters`);
+    console.log(`📊 Parameters:`, body.parameters);
 
     const response = await fetch(
       "https://router.huggingface.co/hf-inference/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
