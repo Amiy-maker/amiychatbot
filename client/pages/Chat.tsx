@@ -83,14 +83,16 @@ export default function Chat() {
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!input.trim()) return;
 
-    // Add user message
+    const userContent = input;
+
+    // Add user message to UI
     const userMessage: Message = {
       id: Date.now().toString(),
       type: "user",
-      content: input,
+      content: userContent,
       timestamp: new Date(),
     };
 
@@ -98,15 +100,52 @@ export default function Chat() {
     setInput("");
     setIsLoading(true);
 
+    // Save user message to database
+    if (dbConnected && conversationId) {
+      try {
+        await saveMessage(conversationId, "user", userContent);
+      } catch (error) {
+        console.error("Error saving user message:", error);
+      }
+    }
+
     // Simulate bot response delay
-    setTimeout(() => {
+    setTimeout(async () => {
+      const botContent = getAIResponse(userContent);
+
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
         type: "bot",
-        content: getAIResponse(input),
+        content: botContent,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, botMessage]);
+
+      // Detect intent and save to database
+      if (dbConnected && conversationId) {
+        try {
+          const intentMatch = detectIntent(userContent);
+          const intentId = await saveUserIntent(
+            conversationId,
+            userContent,
+            botContent,
+            intentMatch.intent,
+            intentMatch.category
+          );
+          // Store intentId for feedback later
+          setMessages((prev) => {
+            const updated = [...prev];
+            const lastBot = updated[updated.length - 1];
+            if (lastBot && lastBot.type === "bot") {
+              lastBot.intentId = intentId.id;
+            }
+            return updated;
+          });
+        } catch (error) {
+          console.error("Error saving intent:", error);
+        }
+      }
+
       setIsLoading(false);
     }, 500);
 
