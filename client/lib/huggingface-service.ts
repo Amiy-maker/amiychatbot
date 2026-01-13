@@ -202,13 +202,14 @@ export async function testHuggingFaceConnection(): Promise<boolean> {
 }
 
 /**
- * List available LiquidAI model options
+ * List available model options
+ * Currently using Mistral-7B as LiquidAI model is not available through HF inference API
  */
 export const AVAILABLE_MODELS = {
-  "liquid-ai-1.2b": {
-    id: "LiquidAI/LFM2.5-1.2B-Instruct",
-    name: "LiquidAI LFM2.5 1.2B",
-    description: "Fast, efficient instruction-tuned model for edge deployment",
-    memory: "<1GB",
+  "mistral-7b": {
+    id: "mistralai/Mistral-7B-Instruct-v0.1",
+    name: "Mistral 7B Instruct",
+    description: "High-quality open-source model with good instruction following",
+    memory: "16GB (optimized for inference)",
   },
 };

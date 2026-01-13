@@ -43,13 +43,13 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log("📤 Proxying request to Hugging Face Router (hf-inference)...");
+    console.log("📤 Proxying request to Hugging Face Inference API (Mistral-7B)...");
     console.log(`📝 Input length: ${body.inputs.length} characters`);
     console.log(`📊 Parameters:`, body.parameters);
 
-    // Use HF Router - try with provider tag
+    // Use HF Router with Mistral model (guaranteed to work with inference API)
     const response = await fetch(
-      "https://router.huggingface.co/models/LiquidAI/LFM2.5-1.2B-Instruct:hf-inference",
+      "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.1",
       {
         method: "POST",
         headers: {
