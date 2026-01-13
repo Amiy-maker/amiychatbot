@@ -3,7 +3,10 @@
  * Run this in browser console or component to check setup
  */
 
-import { testHuggingFaceConnection, getContextualAIResponse } from "./huggingface-service";
+import {
+  testHuggingFaceConnection,
+  getContextualAIResponse,
+} from "./huggingface-service";
 
 export async function testVicunaSetup() {
   console.log("🧪 Testing Vicuna + Hugging Face Setup...\n");
