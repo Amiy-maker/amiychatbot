@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { handleDemo } from "./routes/demo";
+import { handleHuggingFaceRequest } from "./routes/huggingface";
 
 export function createServer() {
   const app = express();
@@ -18,6 +19,9 @@ export function createServer() {
   });
 
   app.get("/api/demo", handleDemo);
+
+  // Hugging Face proxy endpoint
+  app.post("/api/huggingface", handleHuggingFaceRequest);
 
   return app;
 }
