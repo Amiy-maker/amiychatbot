@@ -46,7 +46,7 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
     console.log("📤 Proxying request to Hugging Face API...");
 
     const response = await fetch(
-      "https://api-inference.huggingface.co/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
+      "https://router.huggingface.co/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
       {
         method: "POST",
         headers: {
