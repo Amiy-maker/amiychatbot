@@ -101,6 +101,15 @@ export default function Chat() {
 
     if (!input.trim()) return;
 
+    if (!aiConnected) {
+      toast({
+        title: "❌ AI Service Not Available",
+        description: "Please configure OpenAI API key to chat.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     const userContent = input;
 
     // Add user message to UI
@@ -114,6 +123,7 @@ export default function Chat() {
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setIsLoading(true);
+    setError(null);
 
     // Save user message to database
     if (dbConnected && conversationId) {
@@ -124,9 +134,20 @@ export default function Chat() {
       }
     }
 
-    // Simulate bot response delay
-    setTimeout(async () => {
-      const botContent = getAIResponse(userContent);
+    try {
+      // Build conversation history for context (excluding the first greeting)
+      const conversationHistory: AIMessage[] = messages
+        .slice(1) // Skip the initial bot greeting
+        .map((msg) => ({
+          role: msg.type === "user" ? ("user" as const) : ("assistant" as const),
+          content: msg.content,
+        }));
+
+      // Get contextual response from OpenAI with full conversation history
+      const botContent = await getContextualAIResponse(
+        userContent,
+        conversationHistory
+      );
 
       const botMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -134,11 +155,14 @@ export default function Chat() {
         content: botContent,
         timestamp: new Date(),
       };
+
       setMessages((prev) => [...prev, botMessage]);
 
-      // Detect intent and save to database
+      // Save bot message and detect intent
       if (dbConnected && conversationId) {
         try {
+          await saveMessage(conversationId, "bot", botContent);
+
           const intentMatch = detectIntent(userContent);
           const intentId = await saveUserIntent(
             conversationId,
@@ -147,6 +171,7 @@ export default function Chat() {
             intentMatch.intent,
             intentMatch.category
           );
+
           // Store intentId for feedback later
           setMessages((prev) => {
             const updated = [...prev];
@@ -157,14 +182,38 @@ export default function Chat() {
             return updated;
           });
         } catch (error) {
-          console.error("Error saving intent:", error);
+          console.error("Error saving message/intent:", error);
         }
       }
+    } catch (error) {
+      console.error("Error getting AI response:", error);
 
+      let errorMessage = "Failed to get response. Try again.";
+      if (error instanceof Error) {
+        errorMessage = error.message;
+        setError(errorMessage);
+      }
+
+      const errorBotMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        type: "bot",
+        content:
+          "Sorry, I encountered an issue processing your request. Please try again. 😊",
+        timestamp: new Date(),
+        error: errorMessage,
+      };
+
+      setMessages((prev) => [...prev, errorBotMessage]);
+
+      toast({
+        title: "❌ Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    } finally {
       setIsLoading(false);
-    }, 500);
-
-    inputRef.current?.focus();
+      inputRef.current?.focus();
+    }
   };
 
   return (
