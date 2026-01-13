@@ -104,7 +104,7 @@ export default function Chat() {
     if (!aiConnected) {
       toast({
         title: "❌ AI Service Not Available",
-        description: "Please configure OpenAI API key to chat.",
+        description: "Please configure Hugging Face API key to chat.",
         variant: "destructive",
       });
       return;
