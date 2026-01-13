@@ -43,16 +43,51 @@ IMPORTANT RULES:
 Remember: Help people understand their health through Ayurveda, not diagnose or treat medical conditions.`;
 
 /**
- * Get Hugging Face API token
+ * Call the backend proxy endpoint for Hugging Face
  */
-function getApiToken(): string {
-  const token = import.meta.env.VITE_HUGGINGFACE_API_KEY;
-  if (!token) {
-    throw new Error(
-      "VITE_HUGGINGFACE_API_KEY is not set. Please add it to your .env file."
-    );
+async function callHuggingFaceProxy(
+  inputs: string,
+  parameters: any = {}
+): Promise<any> {
+  const response = await fetch("/api/huggingface", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      inputs,
+      parameters: {
+        max_new_tokens: 256,
+        temperature: 0.7,
+        top_p: 0.95,
+        repetition_penalty: 1.2,
+        do_sample: true,
+        ...parameters,
+      },
+      options: {
+        wait_for_model: true,
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    console.error("❌ Backend API Error:", errorData);
+
+    if (response.status === 401) {
+      throw new Error("Invalid Hugging Face API token. Check server configuration.");
+    } else if (response.status === 429) {
+      throw new Error("Rate limit exceeded. Please wait and try again.");
+    } else if (response.status === 503) {
+      throw new Error("Model is loading or unavailable. Try again in a moment.");
+    } else {
+      throw new Error(
+        errorData.error || "Failed to get response from Hugging Face"
+      );
+    }
   }
-  return token;
+
+  return response.json();
 }
 
 /**
@@ -84,67 +119,22 @@ function buildLiquidAIPrompt(
 }
 
 /**
- * Call Hugging Face Inference API with LiquidAI model
+ * Call Hugging Face Inference API with LiquidAI model (via backend proxy)
  */
 export async function getContextualAIResponse(
   userMessage: string,
   conversationHistory: Message[] = []
 ): Promise<string> {
   try {
-    const apiToken = getApiToken();
-
     // Build prompt for LiquidAI
     const prompt = buildLiquidAIPrompt(userMessage, conversationHistory);
 
-    console.log("📤 Sending to Hugging Face Inference API (LiquidAI)...");
+    console.log("📤 Sending to backend proxy...");
     console.log(
       `Context: ${conversationHistory.length} previous messages`
     );
 
-    const response = await fetch(
-      "https://api-inference.huggingface.co/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          inputs: prompt,
-          parameters: {
-            max_new_tokens: 256, // Keep responses reasonable
-            temperature: 0.7, // Balance between creative and consistent
-            top_p: 0.95,
-            repetition_penalty: 1.2,
-            do_sample: true,
-          },
-          options: {
-            wait_for_model: true, // Wait if model is loading
-          },
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error("❌ Hugging Face API Error:", errorData);
-
-      if (response.status === 401) {
-        throw new Error("Invalid Hugging Face API token. Check your .env file.");
-      } else if (response.status === 429) {
-        throw new Error("Rate limit exceeded. Please wait and try again.");
-      } else if (response.status === 503) {
-        throw new Error("Model is loading or unavailable. Try again in a moment.");
-      } else {
-        throw new Error(
-          errorData.error?.[0] ||
-            errorData.error ||
-            "Failed to get response from Hugging Face"
-        );
-      }
-    }
-
-    const result = await response.json();
+    const result = await callHuggingFaceProxy(prompt);
 
     // Handle different response formats from HF API
     let content = "";
@@ -185,39 +175,13 @@ export async function getContextualAIResponse(
 }
 
 /**
- * Test Hugging Face connection
+ * Test Hugging Face connection via backend proxy
  */
 export async function testHuggingFaceConnection(): Promise<boolean> {
   try {
-    const apiToken = getApiToken();
+    console.log("🔍 Testing Hugging Face connection via backend proxy...");
 
-    console.log("🔍 Testing Hugging Face Inference API connection (LiquidAI)...");
-
-    const response = await fetch(
-      "https://api-inference.huggingface.co/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          inputs: "Say hello",
-          parameters: {
-            max_new_tokens: 10,
-          },
-          options: {
-            wait_for_model: true,
-          },
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      const error = await response.json();
-      console.error("❌ HF connection test failed:", error);
-      return false;
-    }
+    await callHuggingFaceProxy("Say hello", { max_new_tokens: 10 });
 
     console.log("✅ Hugging Face connection successful!");
     return true;
