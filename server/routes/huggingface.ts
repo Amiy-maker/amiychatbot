@@ -65,12 +65,24 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
         errorData = { error: `HTTP ${response.status}` };
       }
 
-      const errorMessage =
-        errorData.error?.[0] ||
-        errorData.error ||
-        `Failed to get response from Hugging Face (HTTP ${response.status})`;
+      let errorMessage = `Failed to get response from Hugging Face (HTTP ${response.status})`;
 
-      console.error("❌ Hugging Face API Error:", errorMessage, errorData);
+      // Extract error message from various possible formats
+      if (typeof errorData.error === 'string') {
+        errorMessage = errorData.error;
+      } else if (Array.isArray(errorData.error) && errorData.error.length > 0) {
+        errorMessage = String(errorData.error[0]);
+      } else if (typeof errorData.error === 'object') {
+        errorMessage = JSON.stringify(errorData.error);
+      } else if (errorData.message) {
+        errorMessage = String(errorData.message);
+      }
+
+      console.error("❌ Hugging Face API Error:", {
+        status: response.status,
+        message: errorMessage,
+        fullResponse: errorData
+      });
 
       if (response.status === 401) {
         return res.status(401).json({
