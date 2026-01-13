@@ -67,7 +67,7 @@ export default function Chat() {
           toast({
             title: "⚠️ AI Service Not Connected",
             description:
-              "Set VITE_HUGGINGFACE_API_KEY in .env to enable Vicuna AI.",
+              "Set VITE_HUGGINGFACE_API_KEY in .env to enable LiquidAI.",
             variant: "destructive",
           });
         }
@@ -82,7 +82,7 @@ export default function Chat() {
           setConversationId(conversation.id);
           toast({
             title: "✅ All systems connected",
-            description: "Vicuna AI and database learning enabled.",
+            description: "LiquidAI and database learning enabled.",
           });
         }
       } catch (error) {
@@ -262,7 +262,7 @@ export default function Chat() {
                 )}
               />
               <span className="text-xs text-muted-foreground">
-                {aiConnected ? "Vicuna 🦙" : "Offline"}
+                {aiConnected ? "LiquidAI 💧" : "Offline"}
               </span>
             </div>
             <span className="text-xs text-muted-foreground">•</span>
