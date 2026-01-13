@@ -174,10 +174,23 @@ export default function Chat() {
               </div>
             </div>
           </div>
-          
-          <button className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition">
-            Info
-          </button>
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2">
+              <div
+                className={cn(
+                  "w-2 h-2 rounded-full",
+                  dbConnected ? "bg-green-500" : "bg-amber-500"
+                )}
+              />
+              <span className="text-xs text-muted-foreground">
+                {dbConnected ? "Learning enabled" : "Offline mode"}
+              </span>
+            </div>
+            <button className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition">
+              Info
+            </button>
+          </div>
         </div>
       </header>
 
