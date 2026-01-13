@@ -24,13 +24,16 @@ interface HuggingFaceResponse {
  */
 export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
   try {
-    const apiToken = process.env.VITE_HUGGINGFACE_API_KEY;
+    const apiToken = process.env.VITE_HUGGINGFACE_API_KEY?.trim();
 
     if (!apiToken) {
+      console.error("❌ VITE_HUGGINGFACE_API_KEY not configured");
       return res.status(500).json({
         error: "Hugging Face API token not configured on server",
       });
     }
+
+    console.log("✅ Using Hugging Face API token from environment");
 
     const body: HuggingFaceRequest = req.body;
 
@@ -55,12 +58,23 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
     );
 
     if (!response.ok) {
-      const errorData = await response.json();
-      console.error("❌ Hugging Face API Error:", errorData);
+      let errorData: any = {};
+      try {
+        errorData = await response.json();
+      } catch {
+        errorData = { error: `HTTP ${response.status}` };
+      }
+
+      const errorMessage =
+        errorData.error?.[0] ||
+        errorData.error ||
+        `Failed to get response from Hugging Face (HTTP ${response.status})`;
+
+      console.error("❌ Hugging Face API Error:", errorMessage, errorData);
 
       if (response.status === 401) {
         return res.status(401).json({
-          error: "Invalid Hugging Face API token",
+          error: "Invalid Hugging Face API token. Check your configuration.",
         });
       } else if (response.status === 429) {
         return res.status(429).json({
@@ -72,10 +86,7 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
         });
       } else {
         return res.status(response.status).json({
-          error:
-            errorData.error?.[0] ||
-            errorData.error ||
-            "Failed to get response from Hugging Face",
+          error: errorMessage,
         });
       }
     }

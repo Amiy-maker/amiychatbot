@@ -71,20 +71,17 @@ async function callHuggingFaceProxy(
   });
 
   if (!response.ok) {
-    const errorData = await response.json();
-    console.error("❌ Backend API Error:", errorData);
-
-    if (response.status === 401) {
-      throw new Error("Invalid Hugging Face API token. Check server configuration.");
-    } else if (response.status === 429) {
-      throw new Error("Rate limit exceeded. Please wait and try again.");
-    } else if (response.status === 503) {
-      throw new Error("Model is loading or unavailable. Try again in a moment.");
-    } else {
-      throw new Error(
-        errorData.error || "Failed to get response from Hugging Face"
-      );
+    let errorMessage = "Failed to connect to Hugging Face";
+    try {
+      const errorData = await response.json();
+      console.error("❌ Backend API Error:", errorData);
+      errorMessage = errorData.error || errorMessage;
+    } catch (parseError) {
+      console.error("❌ Backend API Error (could not parse):", response.status, response.statusText);
+      errorMessage = `Server error: ${response.status} ${response.statusText}`;
     }
+
+    throw new Error(errorMessage);
   }
 
   return response.json();
