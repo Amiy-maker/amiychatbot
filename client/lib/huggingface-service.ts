@@ -1,6 +1,6 @@
 /**
- * Hugging Face Inference API Integration with Vicuna (Llama 2)
- * Uses free/paid Hugging Face Inference API for contextual conversations
+ * Hugging Face Inference API Integration with LiquidAI
+ * Uses Hugging Face Inference API for contextual conversations
  */
 
 export interface Message {
@@ -8,7 +8,7 @@ export interface Message {
   content: string;
 }
 
-// System prompt optimized for Vicuna
+// System prompt optimized for LiquidAI
 const SYSTEM_PROMPT = `You are Amiy Naturals' AI Care Assistant - a friendly, science-backed wellness guide specializing in Ayurveda.
 
 ABOUT YOU:
@@ -56,10 +56,10 @@ function getApiToken(): string {
 }
 
 /**
- * Build conversation prompt for Vicuna
- * Vicuna expects a specific chat format
+ * Build conversation prompt for LiquidAI
+ * LiquidAI uses a similar format to other instruction-tuned models
  */
-function buildVicunaPrompt(
+function buildLiquidAIPrompt(
   userMessage: string,
   conversationHistory: Message[] = []
 ): string {
@@ -84,7 +84,7 @@ function buildVicunaPrompt(
 }
 
 /**
- * Call Hugging Face Inference API with Vicuna model
+ * Call Hugging Face Inference API with LiquidAI model
  */
 export async function getContextualAIResponse(
   userMessage: string,
@@ -93,16 +93,16 @@ export async function getContextualAIResponse(
   try {
     const apiToken = getApiToken();
 
-    // Build prompt for Vicuna
-    const prompt = buildVicunaPrompt(userMessage, conversationHistory);
+    // Build prompt for LiquidAI
+    const prompt = buildLiquidAIPrompt(userMessage, conversationHistory);
 
-    console.log("📤 Sending to Hugging Face Inference API...");
+    console.log("📤 Sending to Hugging Face Inference API (LiquidAI)...");
     console.log(
       `Context: ${conversationHistory.length} previous messages`
     );
 
     const response = await fetch(
-      "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
+      "https://api-inference.huggingface.co/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
       {
         method: "POST",
         headers: {
@@ -191,10 +191,10 @@ export async function testHuggingFaceConnection(): Promise<boolean> {
   try {
     const apiToken = getApiToken();
 
-    console.log("🔍 Testing Hugging Face Inference API connection...");
+    console.log("🔍 Testing Hugging Face Inference API connection (LiquidAI)...");
 
     const response = await fetch(
-      "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
+      "https://api-inference.huggingface.co/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
       {
         method: "POST",
         headers: {
@@ -228,25 +228,13 @@ export async function testHuggingFaceConnection(): Promise<boolean> {
 }
 
 /**
- * List available Vicuna model options
+ * List available LiquidAI model options
  */
 export const AVAILABLE_MODELS = {
-  "vicuna-7b": {
-    id: "lmsys/vicuna-7b-v1.5",
-    name: "Vicuna 7B",
-    description: "Fastest, lower quality",
-    memory: "6GB",
-  },
-  "vicuna-13b": {
-    id: "lmsys/vicuna-13b-v1.5",
-    name: "Vicuna 13B",
-    description: "Balanced speed & quality",
-    memory: "13GB",
-  },
-  "vicuna-33b": {
-    id: "lmsys/vicuna-33b-v1.5",
-    name: "Vicuna 33B",
-    description: "Highest quality, slower",
-    memory: "24GB",
+  "liquid-ai-1.2b": {
+    id: "hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
+    name: "LiquidAI 1.2B",
+    description: "Fast, efficient instruction-tuned model",
+    memory: "2GB",
   },
 };
