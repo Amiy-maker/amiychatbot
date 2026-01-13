@@ -98,7 +98,7 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
         });
       } else {
         return res.status(response.status).json({
-          error: errorMessage,
+          error: String(errorMessage),
         });
       }
     }
