@@ -3,12 +3,21 @@ import { Link } from "react-router-dom";
 import { Send, ArrowLeft, Leaf } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getAIResponse } from "@/lib/ai-assistant";
+import {
+  createConversation,
+  saveMessage,
+  saveUserIntent,
+  testSupabaseConnection,
+} from "@/lib/supabase-conversations";
+import { detectIntent } from "@/lib/intent-detector";
+import { useToast } from "@/hooks/use-toast";
 
 interface Message {
   id: string;
   type: "user" | "bot";
   content: string;
   timestamp: Date;
+  intentId?: string;
 }
 
 export default function Chat() {
