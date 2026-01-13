@@ -43,13 +43,13 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log("📤 Proxying request to Hugging Face Inference API (Mistral-7B)...");
+    console.log("📤 Proxying request to Hugging Face Inference API...");
     console.log(`📝 Input length: ${body.inputs.length} characters`);
     console.log(`📊 Parameters:`, body.parameters);
 
-    // Use HF Router with model endpoint - try without /hf-inference prefix
+    // Try the deprecated inference endpoint - may still work
     const response = await fetch(
-      "https://router.huggingface.co/api/models/mistralai/Mistral-7B-Instruct-v0.1",
+      "https://api-inference.huggingface.co/models/mistralai/Mistral-7B-Instruct-v0.1",
       {
         method: "POST",
         headers: {
@@ -59,6 +59,13 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
         body: JSON.stringify(body),
       }
     );
+
+    // If we get the deprecation message, provide clear guidance
+    if (!response.ok && response.status === 410) {
+      console.log("⚠️  Old API endpoint deprecated. Router endpoints are returning 404.");
+      console.log("ℹ️  LiquidAI model and standard Mistral may not be available through HF inference.");
+      console.log("ℹ️  Consider using Supabase for backend or setting up a dedicated HF Inference Endpoint.");
+    }
 
     if (!response.ok) {
       let errorData: any = {};
