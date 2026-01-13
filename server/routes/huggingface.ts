@@ -47,9 +47,9 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
     console.log(`📝 Input length: ${body.inputs.length} characters`);
     console.log(`📊 Parameters:`, body.parameters);
 
-    // Use HF Router with hf-inference provider for Mistral model
+    // Use HF Router with model endpoint - try without /hf-inference prefix
     const response = await fetch(
-      "https://router.huggingface.co/hf-inference/models/mistralai/Mistral-7B-Instruct-v0.1",
+      "https://router.huggingface.co/api/models/mistralai/Mistral-7B-Instruct-v0.1",
       {
         method: "POST",
         headers: {
