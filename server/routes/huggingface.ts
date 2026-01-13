@@ -47,9 +47,9 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
     console.log(`📝 Input length: ${body.inputs.length} characters`);
     console.log(`📊 Parameters:`, body.parameters);
 
-    // Use HF Router with just /models/ path
+    // Use HF Router - try with provider tag
     const response = await fetch(
-      "https://router.huggingface.co/models/LiquidAI/LFM2.5-1.2B-Instruct",
+      "https://router.huggingface.co/models/LiquidAI/LFM2.5-1.2B-Instruct:hf-inference",
       {
         method: "POST",
         headers: {
