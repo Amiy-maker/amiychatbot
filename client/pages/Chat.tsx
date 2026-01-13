@@ -45,6 +45,42 @@ export default function Chat() {
     scrollToBottom();
   }, [messages]);
 
+  // Initialize conversation and check DB connection
+  useEffect(() => {
+    const initChat = async () => {
+      try {
+        // Test Supabase connection
+        const connected = await testSupabaseConnection();
+        setDbConnected(connected);
+
+        if (connected) {
+          // Create new conversation
+          const conversation = await createConversation();
+          setConversationId(conversation.id);
+          toast({
+            title: "✅ Connected to database",
+            description: "Your conversation will be saved for learning.",
+          });
+        } else {
+          toast({
+            title: "⚠️ Database not connected",
+            description: "Chat will work, but data won't be saved.",
+            variant: "destructive",
+          });
+        }
+      } catch (error) {
+        console.error("Chat initialization error:", error);
+        toast({
+          title: "Connection Issue",
+          description: "Check your Supabase credentials.",
+          variant: "destructive",
+        });
+      }
+    };
+
+    initChat();
+  }, [toast]);
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     
