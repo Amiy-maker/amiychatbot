@@ -1,8 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Send, ArrowLeft, Leaf } from "lucide-react";
+import { Send, ArrowLeft, Leaf, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getAIResponse } from "@/lib/ai-assistant";
+import {
+  getContextualAIResponse,
+  testOpenAIConnection,
+  type Message as AIMessage,
+} from "@/lib/openai-service";
 import {
   createConversation,
   saveMessage,
@@ -18,6 +22,7 @@ interface Message {
   content: string;
   timestamp: Date;
   intentId?: string;
+  error?: string;
 }
 
 export default function Chat() {
