@@ -262,7 +262,7 @@ export default function Chat() {
                 )}
               />
               <span className="text-xs text-muted-foreground">
-                {aiConnected ? "AI Active" : "AI Offline"}
+                {aiConnected ? "Vicuna 🦙" : "Offline"}
               </span>
             </div>
             <span className="text-xs text-muted-foreground">•</span>
