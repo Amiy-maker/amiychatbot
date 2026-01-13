@@ -52,36 +52,44 @@ export default function Chat() {
     scrollToBottom();
   }, [messages]);
 
-  // Initialize conversation and check DB connection
+  // Initialize conversation and check connections
   useEffect(() => {
     const initChat = async () => {
       try {
-        // Test Supabase connection
-        const connected = await testSupabaseConnection();
-        setDbConnected(connected);
+        // Test OpenAI connection
+        const openaiConnected = await testOpenAIConnection();
+        setAiConnected(openaiConnected);
 
-        if (connected) {
+        if (!openaiConnected) {
+          setError(
+            "OpenAI API key not configured. Please set VITE_OPENAI_API_KEY in your .env file."
+          );
+          toast({
+            title: "⚠️ AI Service Not Connected",
+            description:
+              "Set VITE_OPENAI_API_KEY in .env to enable AI responses.",
+            variant: "destructive",
+          });
+        }
+
+        // Test Supabase connection
+        const dbConnected = await testSupabaseConnection();
+        setDbConnected(dbConnected);
+
+        if (dbConnected && openaiConnected) {
           // Create new conversation
           const conversation = await createConversation();
           setConversationId(conversation.id);
           toast({
-            title: "✅ Connected to database",
-            description: "Your conversation will be saved for learning.",
-          });
-        } else {
-          toast({
-            title: "⚠️ Database not connected",
-            description: "Chat will work, but data won't be saved.",
-            variant: "destructive",
+            title: "✅ All systems connected",
+            description: "AI learning and data saving enabled.",
           });
         }
       } catch (error) {
         console.error("Chat initialization error:", error);
-        toast({
-          title: "Connection Issue",
-          description: "Check your Supabase credentials.",
-          variant: "destructive",
-        });
+        if (error instanceof Error) {
+          setError(error.message);
+        }
       }
     };
 
