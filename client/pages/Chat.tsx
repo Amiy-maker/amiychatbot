@@ -4,9 +4,9 @@ import { Send, ArrowLeft, Leaf, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   getContextualAIResponse,
-  testOpenAIConnection,
+  testHuggingFaceConnection,
   type Message as AIMessage,
-} from "@/lib/openai-service";
+} from "@/lib/huggingface-service";
 import {
   createConversation,
   saveMessage,
