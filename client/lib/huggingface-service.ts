@@ -75,8 +75,20 @@ async function callHuggingFaceProxy(
     let errorMessage = "Failed to connect to Hugging Face";
     try {
       const errorData = await response.json();
-      console.error("❌ Backend API Error:", errorData);
-      errorMessage = errorData.error || errorMessage;
+      console.error("❌ Backend API Error Response:", errorData);
+
+      // Extract error message from various possible formats
+      if (typeof errorData.error === 'string') {
+        errorMessage = errorData.error;
+      } else if (Array.isArray(errorData.error) && errorData.error.length > 0) {
+        errorMessage = errorData.error[0];
+      } else if (typeof errorData.error === 'object') {
+        errorMessage = JSON.stringify(errorData.error);
+      } else if (errorData.message) {
+        errorMessage = errorData.message;
+      }
+
+      console.error(`Error details - Status: ${response.status}, Message: ${errorMessage}`);
     } catch (parseError) {
       console.error("❌ Backend API Error (could not parse):", response.status, response.statusText);
       errorMessage = `Server error: ${response.status} ${response.statusText}`;
