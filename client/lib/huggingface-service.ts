@@ -206,9 +206,9 @@ export async function testHuggingFaceConnection(): Promise<boolean> {
  */
 export const AVAILABLE_MODELS = {
   "liquid-ai-1.2b": {
-    id: "hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
-    name: "LiquidAI 1.2B",
-    description: "Fast, efficient instruction-tuned model",
-    memory: "2GB",
+    id: "LiquidAI/LFM2.5-1.2B-Instruct",
+    name: "LiquidAI LFM2.5 1.2B",
+    description: "Fast, efficient instruction-tuned model for edge deployment",
+    memory: "<1GB",
   },
 };

@@ -48,7 +48,7 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
     console.log(`📊 Parameters:`, body.parameters);
 
     const response = await fetch(
-      "https://router.huggingface.co/hf-inference/models/hadadxyz/LiquidAI-LFM2.5-1.2B-Instruct",
+      "https://router.huggingface.co/hf-inference/models/LiquidAI/LFM2.5-1.2B-Instruct",
       {
         method: "POST",
         headers: {
