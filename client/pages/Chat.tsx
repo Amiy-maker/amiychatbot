@@ -218,6 +218,20 @@ export default function Chat() {
 
   return (
     <div className="h-screen flex flex-col bg-background">
+      {/* Error Banner */}
+      {error && (
+        <div className="bg-destructive/10 border-b border-destructive/20 px-4 py-3 flex items-gap gap-2">
+          <AlertCircle className="w-4 h-4 text-destructive flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-destructive flex-1">{error}</p>
+          <button
+            onClick={() => setError(null)}
+            className="text-xs text-destructive hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <header className="border-b border-border bg-white sticky top-0 z-40 shadow-sm">
         <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
@@ -244,11 +258,23 @@ export default function Chat() {
               <div
                 className={cn(
                   "w-2 h-2 rounded-full",
+                  aiConnected ? "bg-green-500" : "bg-red-500"
+                )}
+              />
+              <span className="text-xs text-muted-foreground">
+                {aiConnected ? "AI Active" : "AI Offline"}
+              </span>
+            </div>
+            <span className="text-xs text-muted-foreground">•</span>
+            <div className="flex items-center gap-2">
+              <div
+                className={cn(
+                  "w-2 h-2 rounded-full",
                   dbConnected ? "bg-green-500" : "bg-amber-500"
                 )}
               />
               <span className="text-xs text-muted-foreground">
-                {dbConnected ? "Learning enabled" : "Offline mode"}
+                {dbConnected ? "Learning" : "Offline"}
               </span>
             </div>
             <button className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground transition">
