@@ -48,7 +48,7 @@ Remember: Help people understand their health through Ayurveda, not diagnose or 
  */
 async function callHuggingFaceProxy(
   inputs: string,
-  parameters: any = {}
+  parameters: any = {},
 ): Promise<any> {
   const response = await fetch("/api/huggingface", {
     method: "POST",
@@ -78,19 +78,25 @@ async function callHuggingFaceProxy(
       console.error("❌ Backend API Error Response:", errorData);
 
       // Extract error message from various possible formats
-      if (typeof errorData.error === 'string') {
+      if (typeof errorData.error === "string") {
         errorMessage = errorData.error;
       } else if (Array.isArray(errorData.error) && errorData.error.length > 0) {
         errorMessage = errorData.error[0];
-      } else if (typeof errorData.error === 'object') {
+      } else if (typeof errorData.error === "object") {
         errorMessage = JSON.stringify(errorData.error);
       } else if (errorData.message) {
         errorMessage = errorData.message;
       }
 
-      console.error(`Error details - Status: ${response.status}, Message: ${errorMessage}`);
+      console.error(
+        `Error details - Status: ${response.status}, Message: ${errorMessage}`,
+      );
     } catch (parseError) {
-      console.error("❌ Backend API Error (could not parse):", response.status, response.statusText);
+      console.error(
+        "❌ Backend API Error (could not parse):",
+        response.status,
+        response.statusText,
+      );
       errorMessage = `Server error: ${response.status} ${response.statusText}`;
     }
 
@@ -106,7 +112,7 @@ async function callHuggingFaceProxy(
  */
 function buildLiquidAIPrompt(
   userMessage: string,
-  conversationHistory: Message[] = []
+  conversationHistory: Message[] = [],
 ): string {
   let prompt = `${SYSTEM_PROMPT}\n\n`;
 
@@ -133,16 +139,14 @@ function buildLiquidAIPrompt(
  */
 export async function getContextualAIResponse(
   userMessage: string,
-  conversationHistory: Message[] = []
+  conversationHistory: Message[] = [],
 ): Promise<string> {
   try {
     // Build prompt for LiquidAI
     const prompt = buildLiquidAIPrompt(userMessage, conversationHistory);
 
     console.log("📤 Sending to backend proxy...");
-    console.log(
-      `Context: ${conversationHistory.length} previous messages`
-    );
+    console.log(`Context: ${conversationHistory.length} previous messages`);
 
     const result = await callHuggingFaceProxy(prompt);
 
@@ -209,7 +213,8 @@ export const AVAILABLE_MODELS = {
   "mistral-7b": {
     id: "mistralai/Mistral-7B-Instruct-v0.1",
     name: "Mistral 7B Instruct",
-    description: "High-quality open-source model with good instruction following",
+    description:
+      "High-quality open-source model with good instruction following",
     memory: "16GB (optimized for inference)",
   },
 };

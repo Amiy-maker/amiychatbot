@@ -31,7 +31,8 @@ export default function Chat() {
     {
       id: "1",
       type: "bot",
-      content: "Hi there! 👋 I'm your Amiy Naturals AI Care Assistant. I'm here to help with questions about wellness, Ayurveda, digestion, stress, skin, or anything related to your health. What's on your mind today?",
+      content:
+        "Hi there! 👋 I'm your Amiy Naturals AI Care Assistant. I'm here to help with questions about wellness, Ayurveda, digestion, stress, skin, or anything related to your health. What's on your mind today?",
       timestamp: new Date(),
     },
   ]);
@@ -62,7 +63,7 @@ export default function Chat() {
 
         if (!hfConnected) {
           setError(
-            "Hugging Face API key not configured. Please set VITE_HUGGINGFACE_API_KEY in your .env file."
+            "Hugging Face API key not configured. Please set VITE_HUGGINGFACE_API_KEY in your .env file.",
           );
           toast({
             title: "⚠️ AI Service Not Connected",
@@ -139,14 +140,15 @@ export default function Chat() {
       const conversationHistory: AIMessage[] = messages
         .slice(1) // Skip the initial bot greeting
         .map((msg) => ({
-          role: msg.type === "user" ? ("user" as const) : ("assistant" as const),
+          role:
+            msg.type === "user" ? ("user" as const) : ("assistant" as const),
           content: msg.content,
         }));
 
       // Get contextual response from OpenAI with full conversation history
       const botContent = await getContextualAIResponse(
         userContent,
-        conversationHistory
+        conversationHistory,
       );
 
       const botMessage: Message = {
@@ -169,7 +171,7 @@ export default function Chat() {
             userContent,
             botContent,
             intentMatch.intent,
-            intentMatch.category
+            intentMatch.category,
           );
 
           // Store intentId for feedback later
@@ -247,8 +249,12 @@ export default function Chat() {
                 <Leaf className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="font-semibold text-foreground text-sm">Amiy Naturals</p>
-                <p className="text-xs text-muted-foreground">Wellness Assistant</p>
+                <p className="font-semibold text-foreground text-sm">
+                  Amiy Naturals
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Wellness Assistant
+                </p>
               </div>
             </div>
           </div>
@@ -258,7 +264,7 @@ export default function Chat() {
               <div
                 className={cn(
                   "w-2 h-2 rounded-full",
-                  aiConnected ? "bg-green-500" : "bg-red-500"
+                  aiConnected ? "bg-green-500" : "bg-red-500",
                 )}
               />
               <span className="text-xs text-muted-foreground">
@@ -270,7 +276,7 @@ export default function Chat() {
               <div
                 className={cn(
                   "w-2 h-2 rounded-full",
-                  dbConnected ? "bg-green-500" : "bg-amber-500"
+                  dbConnected ? "bg-green-500" : "bg-amber-500",
                 )}
               />
               <span className="text-xs text-muted-foreground">
@@ -292,7 +298,7 @@ export default function Chat() {
               key={message.id}
               className={cn(
                 "flex gap-3 animate-fade-in",
-                message.type === "user" ? "justify-end" : "justify-start"
+                message.type === "user" ? "justify-end" : "justify-start",
               )}
             >
               {message.type === "bot" && (
@@ -300,15 +306,15 @@ export default function Chat() {
                   <Leaf className="w-5 h-5 text-primary" />
                 </div>
               )}
-              
+
               <div
                 className={cn(
                   "max-w-md lg:max-w-lg px-4 py-3 rounded-lg",
                   message.type === "user"
                     ? "bg-primary text-white rounded-br-none"
                     : message.error
-                    ? "bg-destructive/10 text-destructive rounded-bl-none border border-destructive/30"
-                    : "bg-secondary/20 text-foreground rounded-bl-none border border-secondary/30"
+                      ? "bg-destructive/10 text-destructive rounded-bl-none border border-destructive/30"
+                      : "bg-secondary/20 text-foreground rounded-bl-none border border-secondary/30",
                 )}
               >
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">
@@ -319,14 +325,16 @@ export default function Chat() {
                     Error: {message.error}
                   </p>
                 )}
-                <p className={cn(
-                  "text-xs mt-2",
-                  message.type === "user"
-                    ? "text-white/70"
-                    : message.error
-                    ? "text-destructive/70"
-                    : "text-muted-foreground"
-                )}>
+                <p
+                  className={cn(
+                    "text-xs mt-2",
+                    message.type === "user"
+                      ? "text-white/70"
+                      : message.error
+                        ? "text-destructive/70"
+                        : "text-muted-foreground",
+                  )}
+                >
                   {message.timestamp.toLocaleTimeString([], {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -371,7 +379,7 @@ export default function Chat() {
                 "text-foreground placeholder-muted-foreground",
                 "focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent",
                 "disabled:opacity-50 disabled:cursor-not-allowed",
-                "transition-all"
+                "transition-all",
               )}
             />
             <button
@@ -382,7 +390,7 @@ export default function Chat() {
                 "flex items-center justify-center gap-2",
                 "bg-primary hover:bg-primary/90 text-white",
                 "disabled:opacity-50 disabled:cursor-not-allowed",
-                "shadow-sm hover:shadow-md"
+                "shadow-sm hover:shadow-md",
               )}
             >
               <Send className="w-4 h-4" />
@@ -408,7 +416,7 @@ export default function Chat() {
                   className={cn(
                     "px-3 py-1 rounded-full text-xs font-medium",
                     "bg-secondary/20 text-primary border border-secondary/30",
-                    "hover:bg-secondary/30 transition-colors"
+                    "hover:bg-secondary/30 transition-colors",
                   )}
                 >
                   {topic}
@@ -419,7 +427,8 @@ export default function Chat() {
 
           {/* Footer Note */}
           <p className="text-xs text-muted-foreground mt-4 text-center">
-            💚 Not a doctor — for serious concerns, consult a healthcare professional
+            💚 Not a doctor — for serious concerns, consult a healthcare
+            professional
           </p>
         </div>
       </div>

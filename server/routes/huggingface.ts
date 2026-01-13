@@ -57,14 +57,20 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
-      }
+      },
     );
 
     // If we get the deprecation message, provide clear guidance
     if (!response.ok && response.status === 410) {
-      console.log("⚠️  Old API endpoint deprecated. Router endpoints are returning 404.");
-      console.log("ℹ️  LiquidAI model and standard Mistral may not be available through HF inference.");
-      console.log("ℹ️  Consider using Supabase for backend or setting up a dedicated HF Inference Endpoint.");
+      console.log(
+        "⚠️  Old API endpoint deprecated. Router endpoints are returning 404.",
+      );
+      console.log(
+        "ℹ️  LiquidAI model and standard Mistral may not be available through HF inference.",
+      );
+      console.log(
+        "ℹ️  Consider using Supabase for backend or setting up a dedicated HF Inference Endpoint.",
+      );
     }
 
     if (!response.ok) {
@@ -78,11 +84,11 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
       let errorMessage = `Failed to get response from Hugging Face (HTTP ${response.status})`;
 
       // Extract error message from various possible formats
-      if (typeof errorData.error === 'string') {
+      if (typeof errorData.error === "string") {
         errorMessage = errorData.error;
       } else if (Array.isArray(errorData.error) && errorData.error.length > 0) {
         errorMessage = String(errorData.error[0]);
-      } else if (typeof errorData.error === 'object') {
+      } else if (typeof errorData.error === "object") {
         errorMessage = JSON.stringify(errorData.error);
       } else if (errorData.message) {
         errorMessage = String(errorData.message);
@@ -91,7 +97,7 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
       console.error("❌ Hugging Face API Error:", {
         status: response.status,
         message: errorMessage,
-        fullResponse: errorData
+        fullResponse: errorData,
       });
 
       if (response.status === 401) {
