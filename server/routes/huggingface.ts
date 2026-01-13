@@ -43,13 +43,13 @@ export const handleHuggingFaceRequest: RequestHandler = async (req, res) => {
       });
     }
 
-    console.log("📤 Proxying request to Hugging Face Inference API (LiquidAI/LFM2.5-1.2B-Instruct)...");
+    console.log("📤 Proxying request to Hugging Face Router (text-generation)...");
     console.log(`📝 Input length: ${body.inputs.length} characters`);
     console.log(`📊 Parameters:`, body.parameters);
 
-    // Try the direct text-generation format for LiquidAI model
+    // Use HF Router with text-generation endpoint format
     const response = await fetch(
-      "https://api-inference.huggingface.co/models/LiquidAI/LFM2.5-1.2B-Instruct",
+      "https://router.huggingface.co/text-generation/models/LiquidAI/LFM2.5-1.2B-Instruct",
       {
         method: "POST",
         headers: {
