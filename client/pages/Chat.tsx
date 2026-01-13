@@ -306,16 +306,25 @@ export default function Chat() {
                   "max-w-md lg:max-w-lg px-4 py-3 rounded-lg",
                   message.type === "user"
                     ? "bg-primary text-white rounded-br-none"
+                    : message.error
+                    ? "bg-destructive/10 text-destructive rounded-bl-none border border-destructive/30"
                     : "bg-secondary/20 text-foreground rounded-bl-none border border-secondary/30"
                 )}
               >
                 <p className="text-sm leading-relaxed whitespace-pre-wrap">
                   {message.content}
                 </p>
+                {message.error && (
+                  <p className="text-xs mt-2 text-destructive/70">
+                    Error: {message.error}
+                  </p>
+                )}
                 <p className={cn(
                   "text-xs mt-2",
                   message.type === "user"
                     ? "text-white/70"
+                    : message.error
+                    ? "text-destructive/70"
                     : "text-muted-foreground"
                 )}>
                   {message.timestamp.toLocaleTimeString([], {
