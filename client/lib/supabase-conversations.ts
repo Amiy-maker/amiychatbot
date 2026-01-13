@@ -245,20 +245,59 @@ export async function getUserIntents(
  */
 export async function testSupabaseConnection(): Promise<boolean> {
   try {
+    // First check if credentials are set
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+    if (!url || !key) {
+      console.error(
+        "❌ Supabase credentials not found in environment variables"
+      );
+      console.error(
+        "Make sure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in .env"
+      );
+      return false;
+    }
+
+    console.log("📍 Testing Supabase connection to:", url);
+
     const { data, error } = await supabase
       .from("conversations")
-      .select("count(*)")
+      .select("id")
       .limit(1);
 
     if (error) {
-      console.error("Supabase connection test failed:", error);
+      console.error("❌ Supabase connection test failed");
+      console.error("Error message:", error.message);
+      console.error("Error code:", error.code);
+      console.error("Full error:", JSON.stringify(error, null, 2));
+
+      if (
+        error.message &&
+        error.message.includes("relation") &&
+        error.message.includes("does not exist")
+      ) {
+        console.error(
+          "⚠️ The 'conversations' table doesn't exist. Please run the SQL setup in Supabase."
+        );
+      } else if (error.message && error.message.includes("permission")) {
+        console.error(
+          "⚠️ Permission denied. Check Row Level Security (RLS) policies in Supabase."
+        );
+      }
+
       return false;
     }
 
     console.log("✅ Supabase connection successful!");
+    console.log("Data sample:", data);
     return true;
   } catch (error) {
-    console.error("Supabase test error:", error);
+    console.error("❌ Supabase test exception:", error);
+    if (error instanceof Error) {
+      console.error("Error message:", error.message);
+      console.error("Stack:", error.stack);
+    }
     return false;
   }
 }
