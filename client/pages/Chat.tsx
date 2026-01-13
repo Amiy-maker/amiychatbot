@@ -56,18 +56,18 @@ export default function Chat() {
   useEffect(() => {
     const initChat = async () => {
       try {
-        // Test OpenAI connection
-        const openaiConnected = await testOpenAIConnection();
-        setAiConnected(openaiConnected);
+        // Test Hugging Face connection
+        const hfConnected = await testHuggingFaceConnection();
+        setAiConnected(hfConnected);
 
-        if (!openaiConnected) {
+        if (!hfConnected) {
           setError(
-            "OpenAI API key not configured. Please set VITE_OPENAI_API_KEY in your .env file."
+            "Hugging Face API key not configured. Please set VITE_HUGGINGFACE_API_KEY in your .env file."
           );
           toast({
             title: "⚠️ AI Service Not Connected",
             description:
-              "Set VITE_OPENAI_API_KEY in .env to enable AI responses.",
+              "Set VITE_HUGGINGFACE_API_KEY in .env to enable Vicuna AI.",
             variant: "destructive",
           });
         }
@@ -76,13 +76,13 @@ export default function Chat() {
         const dbConnected = await testSupabaseConnection();
         setDbConnected(dbConnected);
 
-        if (dbConnected && openaiConnected) {
+        if (dbConnected && hfConnected) {
           // Create new conversation
           const conversation = await createConversation();
           setConversationId(conversation.id);
           toast({
             title: "✅ All systems connected",
-            description: "AI learning and data saving enabled.",
+            description: "Vicuna AI and database learning enabled.",
           });
         }
       } catch (error) {
