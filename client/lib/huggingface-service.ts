@@ -1,6 +1,7 @@
 /**
- * Hugging Face Inference API Integration with LiquidAI
- * Uses Hugging Face Inference API for contextual conversations
+ * Hugging Face LiquidAI Integration
+ * Uses Hugging Face Router API (https://router.huggingface.co) for contextual conversations
+ * Proxied through backend to avoid CORS issues
  */
 
 export interface Message {
