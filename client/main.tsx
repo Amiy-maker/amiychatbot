@@ -9,8 +9,14 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import Chat from "./pages/Chat";
 import NotFound from "./pages/NotFound";
+import { logEnvConfig } from "./lib/env-config";
 
 const queryClient = new QueryClient();
+
+// Log environment configuration on app startup (development only)
+if (import.meta.env.DEV) {
+  logEnvConfig();
+}
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
