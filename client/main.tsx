@@ -13,6 +13,11 @@ import { logEnvConfig } from "./lib/env-config";
 
 const queryClient = new QueryClient();
 
+// Log environment configuration on app startup (development only)
+if (import.meta.env.DEV) {
+  logEnvConfig();
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
