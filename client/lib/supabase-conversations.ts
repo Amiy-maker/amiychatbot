@@ -1,5 +1,9 @@
 import { supabase } from "./supabase";
 
+// Auto-detect which table name to use
+let CONVERSATIONS_TABLE = "conversations"; // Default
+let TABLE_DETECTED = false;
+
 export interface Conversation {
   id: string;
   user_id?: string;
@@ -27,12 +31,63 @@ export interface UserIntent {
 }
 
 /**
+ * Detect which table exists in Supabase
+ * Tries "conversations" first, then falls back to "chat_sessions"
+ */
+async function detectTableName(): Promise<string> {
+  if (TABLE_DETECTED) {
+    return CONVERSATIONS_TABLE;
+  }
+
+  try {
+    // Try to query the "conversations" table
+    const { error: conversationsError } = await supabase
+      .from("conversations")
+      .select("id")
+      .limit(1);
+
+    if (!conversationsError) {
+      CONVERSATIONS_TABLE = "conversations";
+      TABLE_DETECTED = true;
+      console.log("✅ Using table: conversations");
+      return CONVERSATIONS_TABLE;
+    }
+
+    // If "conversations" doesn't exist, try "chat_sessions"
+    const { error: chatSessionsError } = await supabase
+      .from("chat_sessions")
+      .select("id")
+      .limit(1);
+
+    if (!chatSessionsError) {
+      CONVERSATIONS_TABLE = "chat_sessions";
+      TABLE_DETECTED = true;
+      console.log("✅ Using table: chat_sessions");
+      return CONVERSATIONS_TABLE;
+    }
+
+    // Neither table exists
+    console.error(
+      "❌ Neither 'conversations' nor 'chat_sessions' table found. Create tables in Supabase."
+    );
+    throw new Error(
+      "Database tables not found. See START_HERE.md for setup instructions."
+    );
+  } catch (error) {
+    console.error("Error detecting table name:", error);
+    throw error;
+  }
+}
+
+/**
  * Start a new conversation
  */
 export async function createConversation(userId?: string): Promise<Conversation> {
   try {
+    const tableName = await detectTableName();
+
     const { data, error } = await supabase
-      .from("conversations")
+      .from(tableName)
       .insert([{ user_id: userId || null }])
       .select()
       .single();
@@ -58,6 +113,8 @@ export async function saveMessage(
   content: string
 ): Promise<Message> {
   try {
+    const tableName = await detectTableName();
+
     const { data, error } = await supabase
       .from("messages")
       .insert([
@@ -75,10 +132,15 @@ export async function saveMessage(
       throw error;
     }
 
-    // Update conversation total_messages count
-    await supabase.rpc("increment_message_count", {
-      conversation_id: conversationId,
-    });
+    // Try to update message count (might not exist in all schemas)
+    try {
+      await supabase.rpc("increment_message_count", {
+        conversation_id: conversationId,
+      });
+    } catch (rpcError) {
+      // RPC might not exist - that's okay
+      console.debug("Message count increment skipped:", rpcError);
+    }
 
     return data as Message;
   } catch (error) {
@@ -163,7 +225,9 @@ export async function getConversationHistory(
   userId?: string
 ): Promise<Conversation[]> {
   try {
-    let query = supabase.from("conversations").select("*");
+    const tableName = await detectTableName();
+
+    let query = supabase.from(tableName).select("*");
 
     if (userId) {
       query = query.eq("user_id", userId);
@@ -261,8 +325,12 @@ export async function testSupabaseConnection(): Promise<boolean> {
 
     console.log("📍 Testing Supabase connection to:", url);
 
+    // Try to detect table
+    const tableName = await detectTableName();
+
+    // Try a simple select
     const { data, error } = await supabase
-      .from("conversations")
+      .from(tableName)
       .select("id")
       .limit(1);
 
@@ -270,7 +338,6 @@ export async function testSupabaseConnection(): Promise<boolean> {
       console.error("❌ Supabase connection test failed");
       console.error("Error message:", error.message);
       console.error("Error code:", error.code);
-      console.error("Full error:", JSON.stringify(error, null, 2));
 
       if (
         error.message &&
@@ -278,8 +345,9 @@ export async function testSupabaseConnection(): Promise<boolean> {
         error.message.includes("does not exist")
       ) {
         console.error(
-          "⚠️ The 'conversations' table doesn't exist. Please run the SQL setup in Supabase."
+          "⚠️ The tables don't exist. Please run the SQL setup in Supabase."
         );
+        console.error("See START_HERE.md for instructions.");
       } else if (error.message && error.message.includes("permission")) {
         console.error(
           "⚠️ Permission denied. Check Row Level Security (RLS) policies in Supabase."
@@ -290,13 +358,12 @@ export async function testSupabaseConnection(): Promise<boolean> {
     }
 
     console.log("✅ Supabase connection successful!");
-    console.log("Data sample:", data);
+    console.log("📊 Using table:", tableName);
     return true;
   } catch (error) {
     console.error("❌ Supabase test exception:", error);
     if (error instanceof Error) {
       console.error("Error message:", error.message);
-      console.error("Stack:", error.stack);
     }
     return false;
   }
