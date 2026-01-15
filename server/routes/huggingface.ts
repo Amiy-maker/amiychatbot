@@ -14,12 +14,17 @@ interface HFRequestBody {
   };
 }
 
-interface HFErrorResponse {
-  error?: string[];
+interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
 }
 
-interface HFSuccessResponse {
-  generated_text: string;
+interface OpenAIChatResponse {
+  choices: Array<{
+    message: {
+      content: string;
+    };
+  }>;
 }
 
 export const handleHuggingFaceChat: RequestHandler = async (req, res) => {
@@ -45,15 +50,33 @@ export const handleHuggingFaceChat: RequestHandler = async (req, res) => {
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
+      // Convert text generation format to OpenAI chat format
+      const messages: ChatMessage[] = [
+        {
+          role: "system",
+          content: body.inputs.substring(0, body.inputs.indexOf("User:")),
+        },
+        {
+          role: "user",
+          content: body.inputs.substring(body.inputs.indexOf("User:") + 5).trim(),
+        },
+      ];
+
       const response = await fetch(
-        "https://router.huggingface.co/models/lmsys/vicuna-7b-v1.5",
+        "https://router.huggingface.co/v1/chat/completions",
         {
           method: "POST",
           headers: {
             Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify(body),
+          body: JSON.stringify({
+            model: "lmsys/vicuna-7b-v1.5",
+            messages: messages,
+            max_tokens: body.parameters?.max_new_tokens || 256,
+            temperature: body.parameters?.temperature || 0.7,
+            top_p: body.parameters?.top_p || 0.95,
+          }),
           signal: controller.signal,
         }
       );
@@ -61,7 +84,10 @@ export const handleHuggingFaceChat: RequestHandler = async (req, res) => {
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        const errorData: HFErrorResponse = await response.json().catch(() => ({}));
+        const errorData = (await response.json().catch(() => ({}))) as Record<
+          string,
+          unknown
+        >;
         console.error("HuggingFace API Error:", {
           status: response.status,
           statusText: response.statusText,
@@ -83,35 +109,22 @@ export const handleHuggingFaceChat: RequestHandler = async (req, res) => {
         } else {
           return res.status(response.status).json({
             error:
-              errorData?.error?.[0] ||
-              errorData?.error ||
+              (errorData.error as string) ||
               "Failed to get response from HuggingFace",
           });
         }
       }
 
-      const result = await response.json();
-      
-      // Handle different response formats from HF API
-      let content = "";
+      const result = (await response.json()) as OpenAIChatResponse;
 
-      if (Array.isArray(result)) {
-        // Standard response format: array of objects
-        if (result[0]?.generated_text) {
-          content = result[0].generated_text;
-        }
-      } else if ((result as Record<string, unknown>).generated_text) {
-        // Alternative format
-        content = (result as Record<string, unknown>).generated_text as string;
-      }
-
-      if (!content) {
+      if (!result.choices?.[0]?.message?.content) {
         console.error("Unexpected HF response format:", result);
         return res.status(500).json({
           error: "Unexpected response format from HuggingFace",
         });
       }
 
+      const content = result.choices[0].message.content;
       return res.json({ generated_text: content });
     } catch (fetchError) {
       clearTimeout(timeoutId);
