@@ -19,5 +19,45 @@ export function createServer() {
 
   app.get("/api/demo", handleDemo);
 
+  // Configuration status endpoint (development only)
+  app.get("/api/config-status", (_req, res) => {
+    const isDev = process.env.NODE_ENV !== "production";
+
+    // Only expose configuration status in development
+    if (isDev) {
+      res.json({
+        environment: process.env.NODE_ENV || "development",
+        supabase: {
+          url: process.env.VITE_SUPABASE_URL ? "✓ configured" : "✗ not set",
+          anonKey: process.env.VITE_SUPABASE_ANON_KEY ? "✓ configured" : "✗ not set",
+          serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ? "✓ configured" : "✗ not set",
+        },
+        ai: {
+          huggingface: process.env.VITE_HUGGINGFACE_API_KEY ? "✓ configured" : "✗ not set",
+          openai: process.env.VITE_OPENAI_API_KEY ? "✓ configured" : "✗ not set",
+        },
+        shopify: {
+          storeDomain: process.env.VITE_SHOPIFY_STORE_DOMAIN ? "✓ configured" : "✗ not set",
+          adminToken: process.env.SHOPIFY_ADMIN_API_TOKEN ? "✓ configured" : "✗ not set",
+        },
+        gmail: {
+          user: process.env.GMAIL_USER ? "✓ configured" : "✗ not set",
+          appPassword: process.env.GMAIL_APP_PASSWORD ? "✓ configured" : "✗ not set",
+        },
+        admin: {
+          emails: process.env.VITE_ADMIN_EMAILS ? "✓ configured" : "✗ not set",
+        },
+        support: {
+          email: process.env.VITE_SUPPORT_EMAIL || "not set",
+          phone: process.env.VITE_SUPPORT_PHONE ? "✓ configured" : "✗ not set",
+          hours: process.env.VITE_SUPPORT_HOURS ? "✓ configured" : "✗ not set",
+        },
+      });
+    } else {
+      // In production, don't expose configuration details
+      res.json({ message: "Configuration status not available in production" });
+    }
+  });
+
   return app;
 }
