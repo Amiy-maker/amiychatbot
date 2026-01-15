@@ -42,18 +42,6 @@ IMPORTANT RULES:
 
 Remember: Help people understand their health through Ayurveda, not diagnose or treat medical conditions.`;
 
-/**
- * Get Hugging Face API token
- */
-function getApiToken(): string {
-  const token = import.meta.env.VITE_HUGGINGFACE_API_KEY;
-  if (!token) {
-    throw new Error(
-      "VITE_HUGGINGFACE_API_KEY is not set. Please add it to your .env file.",
-    );
-  }
-  return token;
-}
 
 /**
  * Build conversation prompt for Vicuna
