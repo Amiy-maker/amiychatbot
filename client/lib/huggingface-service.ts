@@ -84,19 +84,17 @@ function buildVicunaPrompt(
 }
 
 /**
- * Call Hugging Face Inference API with Vicuna model
+ * Call Hugging Face Inference API through backend proxy
  */
 export async function getContextualAIResponse(
   userMessage: string,
   conversationHistory: Message[] = [],
 ): Promise<string> {
   try {
-    const apiToken = getApiToken();
-
     // Build prompt for Vicuna
     const prompt = buildVicunaPrompt(userMessage, conversationHistory);
 
-    console.log("📤 Sending to Hugging Face Inference API...");
+    console.log("📤 Sending to AI backend...");
     console.log(`Context: ${conversationHistory.length} previous messages`);
 
     // Set up timeout (30 seconds for AI response)
@@ -104,36 +102,35 @@ export async function getContextualAIResponse(
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
-      const response = await fetch(
-        "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            inputs: prompt,
-            parameters: {
-              max_new_tokens: 256, // Keep responses reasonable
-              temperature: 0.7, // Balance between creative and consistent
-              top_p: 0.95,
-              repetition_penalty: 1.2,
-              do_sample: true,
-            },
-            options: {
-              wait_for_model: true, // Wait if model is loading
-            },
-          }),
-          signal: controller.signal,
+      const response = await fetch("/api/huggingface/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
         },
-      );
+        body: JSON.stringify({
+          inputs: prompt,
+          parameters: {
+            max_new_tokens: 256, // Keep responses reasonable
+            temperature: 0.7, // Balance between creative and consistent
+            top_p: 0.95,
+            repetition_penalty: 1.2,
+            do_sample: true,
+          },
+          options: {
+            wait_for_model: true, // Wait if model is loading
+          },
+        }),
+        signal: controller.signal,
+      });
 
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        console.error("❌ Hugging Face API Error:", errorData);
+        const errorData = (await response.json().catch(() => ({}))) as Record<
+          string,
+          unknown
+        >;
+        console.error("❌ Backend API Error:", errorData);
 
         if (response.status === 401) {
           throw new Error(
@@ -147,46 +144,28 @@ export async function getContextualAIResponse(
           );
         } else {
           throw new Error(
-            (errorData as Record<string, unknown>).error?.[0] ||
-              (errorData as Record<string, unknown>).error ||
-              "Failed to get response from Hugging Face",
+            (errorData.error as string) ||
+              "Failed to get response from AI service",
           );
         }
       }
 
-      const result = await response.json();
-
-      // Handle different response formats from HF API
-      let content = "";
-
-      if (Array.isArray(result)) {
-        // Standard response format: array of objects
-        if (result[0]?.generated_text) {
-          content = result[0].generated_text;
-        }
-      } else if ((result as Record<string, unknown>).generated_text) {
-        // Alternative format
-        content = (result as Record<string, unknown>).generated_text as string;
-      }
+      const result = (await response.json()) as Record<string, unknown>;
+      const content = result.generated_text as string;
 
       if (!content) {
-        console.error("Unexpected HF response format:", result);
-        throw new Error("Unexpected response format from Hugging Face");
+        console.error("Unexpected API response format:", result);
+        throw new Error("Unexpected response format from AI service");
       }
 
       // Extract only the assistant's response (remove the prompt we sent)
       const assistantStart = content.lastIndexOf("Assistant:");
       if (assistantStart !== -1) {
-        content = content
-          .substring(assistantStart + "Assistant:".length)
-          .trim();
+        return content.substring(assistantStart + "Assistant:".length).trim();
       }
 
-      // Clean up the response
-      content = content.replace(/\n$/, "").trim();
-
-      console.log("✅ Response received from Hugging Face");
-      return content;
+      console.log("✅ Response received from AI service");
+      return content.replace(/\n$/, "").trim();
     } catch (fetchError) {
       clearTimeout(timeoutId);
 
@@ -198,106 +177,82 @@ export async function getContextualAIResponse(
         }
         throw fetchError;
       }
-      throw new Error("Network error communicating with Hugging Face");
+      throw new Error("Network error communicating with AI service");
     }
   } catch (error) {
-    console.error("❌ Hugging Face Service Error:", error);
+    console.error("❌ AI Service Error:", error);
     if (error instanceof Error) {
       throw error;
     }
-    throw new Error("Failed to connect to Hugging Face service");
+    throw new Error("Failed to connect to AI service");
   }
 }
 
 /**
- * Test Hugging Face connection with better error handling
+ * Test Hugging Face connection through backend proxy
  */
 export async function testHuggingFaceConnection(): Promise<boolean> {
   try {
-    const apiToken = getApiToken();
-
-    if (!apiToken) {
-      console.error("❌ HuggingFace API key not configured");
-      return false;
-    }
-
-    console.log("🔍 Testing Hugging Face Inference API connection...");
+    console.log("🔍 Testing AI service connection...");
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
 
     try {
-      const response = await fetch(
-        "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${apiToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            inputs: "Say hello",
-            parameters: {
-              max_new_tokens: 10,
-            },
-            options: {
-              wait_for_model: true,
-            },
-          }),
-          signal: controller.signal,
-        },
-      );
+      const response = await fetch("/api/huggingface/test", {
+        signal: controller.signal,
+      });
 
       clearTimeout(timeoutId);
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        console.error("❌ HF API error response:", {
+        const errorData = (await response.json().catch(() => ({}))) as Record<
+          string,
+          unknown
+        >;
+        console.error("❌ Test API error response:", {
           status: response.status,
           statusText: response.statusText,
           error: errorData,
         });
-
-        if (response.status === 401) {
-          console.error("⚠️ Invalid API key. Check VITE_HUGGINGFACE_API_KEY");
-        } else if (response.status === 429) {
-          console.error("⚠️ Rate limited. Try again in a moment.");
-        } else if (response.status === 503) {
-          console.error("⚠️ Model is loading or unavailable.");
-        }
-
         return false;
       }
 
-      console.log("✅ Hugging Face connection successful!");
-      return true;
+      const result = (await response.json()) as Record<string, unknown>;
+
+      if (result.connected) {
+        console.log("✅ AI service connection successful!");
+        return true;
+      } else {
+        console.error("❌ AI service test failed:", result.error);
+        console.info("💡 Debugging tips:");
+        console.info(
+          "  1. Check that VITE_HUGGINGFACE_API_KEY is configured on the server",
+        );
+        console.info(
+          "  2. Verify the API key hasn't expired at https://huggingface.co/settings/tokens",
+        );
+        console.info("  3. Check your network connection");
+        console.info("  4. Try again in a moment (model might be loading)");
+        return false;
+      }
     } catch (fetchError) {
       clearTimeout(timeoutId);
 
       if (fetchError instanceof Error) {
         if (fetchError.name === "AbortError") {
-          console.error("❌ HuggingFace API request timeout (15s)");
+          console.error("❌ AI service request timeout (15s)");
         } else {
-          console.error("❌ HF connection error:", fetchError.message);
+          console.error("❌ Connection error:", fetchError.message);
         }
       } else {
-        console.error("❌ HF connection error:", fetchError);
+        console.error("❌ Connection error:", fetchError);
       }
-
-      // Provide helpful debugging info
-      console.info("💡 Debugging tips:");
-      console.info("  1. Check that VITE_HUGGINGFACE_API_KEY is set correctly");
-      console.info(
-        "  2. Verify the API key hasn't expired at https://huggingface.co/settings/tokens",
-      );
-      console.info("  3. Check your network connection");
-      console.info("  4. Try again in a moment (model might be loading)");
-      console.info("  5. As a fallback, you can use OpenAI instead");
 
       return false;
     }
   } catch (error) {
-    console.error("❌ HF connection test error:", error);
+    console.error("❌ Connection test error:", error);
     return false;
   }
 }
