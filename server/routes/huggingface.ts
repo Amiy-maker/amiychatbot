@@ -46,7 +46,7 @@ export const handleHuggingFaceChat: RequestHandler = async (req, res) => {
 
     try {
       const response = await fetch(
-        "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
+        "https://router.huggingface.co/models/lmsys/vicuna-7b-v1.5",
         {
           method: "POST",
           headers: {
@@ -156,7 +156,7 @@ export const testHuggingFaceConnection: RequestHandler = async (req, res) => {
 
     try {
       const response = await fetch(
-        "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
+        "https://router.huggingface.co/models/lmsys/vicuna-7b-v1.5",
         {
           method: "POST",
           headers: {
