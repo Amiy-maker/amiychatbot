@@ -101,80 +101,99 @@ export async function getContextualAIResponse(
       `Context: ${conversationHistory.length} previous messages`
     );
 
-    const response = await fetch(
-      "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          inputs: prompt,
-          parameters: {
-            max_new_tokens: 256, // Keep responses reasonable
-            temperature: 0.7, // Balance between creative and consistent
-            top_p: 0.95,
-            repetition_penalty: 1.2,
-            do_sample: true,
+    // Set up timeout (30 seconds for AI response)
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch(
+        "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${apiToken}`,
+            "Content-Type": "application/json",
           },
-          options: {
-            wait_for_model: true, // Wait if model is loading
-          },
-        }),
+          body: JSON.stringify({
+            inputs: prompt,
+            parameters: {
+              max_new_tokens: 256, // Keep responses reasonable
+              temperature: 0.7, // Balance between creative and consistent
+              top_p: 0.95,
+              repetition_penalty: 1.2,
+              do_sample: true,
+            },
+            options: {
+              wait_for_model: true, // Wait if model is loading
+            },
+          }),
+          signal: controller.signal,
+        }
+      );
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error("❌ Hugging Face API Error:", errorData);
+
+        if (response.status === 401) {
+          throw new Error("Invalid Hugging Face API token. Check VITE_HUGGINGFACE_API_KEY.");
+        } else if (response.status === 429) {
+          throw new Error("Rate limit exceeded. Please wait and try again.");
+        } else if (response.status === 503) {
+          throw new Error("Model is loading or unavailable. Try again in a moment.");
+        } else {
+          throw new Error(
+            (errorData as Record<string, unknown>).error?.[0] ||
+              (errorData as Record<string, unknown>).error ||
+              "Failed to get response from Hugging Face"
+          );
+        }
       }
-    );
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      console.error("❌ Hugging Face API Error:", errorData);
+      const result = await response.json();
 
-      if (response.status === 401) {
-        throw new Error("Invalid Hugging Face API token. Check your .env file.");
-      } else if (response.status === 429) {
-        throw new Error("Rate limit exceeded. Please wait and try again.");
-      } else if (response.status === 503) {
-        throw new Error("Model is loading or unavailable. Try again in a moment.");
-      } else {
-        throw new Error(
-          errorData.error?.[0] ||
-            errorData.error ||
-            "Failed to get response from Hugging Face"
-        );
+      // Handle different response formats from HF API
+      let content = "";
+
+      if (Array.isArray(result)) {
+        // Standard response format: array of objects
+        if (result[0]?.generated_text) {
+          content = result[0].generated_text;
+        }
+      } else if ((result as Record<string, unknown>).generated_text) {
+        // Alternative format
+        content = (result as Record<string, unknown>).generated_text as string;
       }
-    }
 
-    const result = await response.json();
-
-    // Handle different response formats from HF API
-    let content = "";
-
-    if (Array.isArray(result)) {
-      // Standard response format: array of objects
-      if (result[0]?.generated_text) {
-        content = result[0].generated_text;
+      if (!content) {
+        console.error("Unexpected HF response format:", result);
+        throw new Error("Unexpected response format from Hugging Face");
       }
-    } else if (result.generated_text) {
-      // Alternative format
-      content = result.generated_text;
+
+      // Extract only the assistant's response (remove the prompt we sent)
+      const assistantStart = content.lastIndexOf("Assistant:");
+      if (assistantStart !== -1) {
+        content = content.substring(assistantStart + "Assistant:".length).trim();
+      }
+
+      // Clean up the response
+      content = content.replace(/\n$/, "").trim();
+
+      console.log("✅ Response received from Hugging Face");
+      return content;
+    } catch (fetchError) {
+      clearTimeout(timeoutId);
+
+      if (fetchError instanceof Error) {
+        if (fetchError.name === "AbortError") {
+          throw new Error("Request timeout. The AI model is taking too long to respond.");
+        }
+        throw fetchError;
+      }
+      throw new Error("Network error communicating with Hugging Face");
     }
-
-    if (!content) {
-      console.error("Unexpected HF response format:", result);
-      throw new Error("Unexpected response format from Hugging Face");
-    }
-
-    // Extract only the assistant's response (remove the prompt we sent)
-    const assistantStart = content.lastIndexOf("Assistant:");
-    if (assistantStart !== -1) {
-      content = content.substring(assistantStart + "Assistant:".length).trim();
-    }
-
-    // Clean up the response
-    content = content.replace(/\n$/, "").trim();
-
-    console.log("✅ Response received from Hugging Face");
-    return content;
   } catch (error) {
     console.error("❌ Hugging Face Service Error:", error);
     if (error instanceof Error) {
