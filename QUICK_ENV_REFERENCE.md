@@ -11,10 +11,11 @@ This ONE file contains all environment variable configuration.
 ## 📍 To Add a New Environment Variable:
 
 ### Step 1: Edit `client/lib/env-config.ts`
+
 ```typescript
 export const envConfig = {
   // ... existing config ...
-  
+
   // ADD YOUR NEW SECTION HERE:
   myFeature: {
     apiKey: import.meta.env.VITE_MY_API_KEY || "",
@@ -24,6 +25,7 @@ export const envConfig = {
 ```
 
 ### Step 2: Go to [Settings](#open-settings)
+
 - Click Settings button
 - Find "Environment Variables" section
 - Click "+ Add"
@@ -31,6 +33,7 @@ export const envConfig = {
 - Save
 
 ### Step 3: Use in Code
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 
@@ -43,28 +46,33 @@ const setting = envConfig.myFeature.setting;
 ## 📋 Currently Available Variables
 
 ### Supabase
+
 ```
 VITE_SUPABASE_URL          ✅ Set
 VITE_SUPABASE_ANON_KEY     ✅ Set
 ```
 
 ### HuggingFace
+
 ```
 VITE_HUGGINGFACE_API_KEY   ✅ Set
 VITE_HUGGINGFACE_MODEL     ✅ Set
 ```
 
 ### OpenAI (Optional)
+
 ```
 VITE_OPENAI_API_KEY        ⚠️ Not set (optional)
 ```
 
 ### Shopify
+
 ```
 VITE_SHOPIFY_STORE_DOMAIN  ✅ Set
 ```
 
 ### Admin & Support
+
 ```
 VITE_ADMIN_EMAILS          ✅ Set
 VITE_SUPPORT_EMAIL         ✅ Set
@@ -73,12 +81,14 @@ VITE_SUPPORT_HOURS         ✅ Set
 ```
 
 ### Human Agent
+
 ```
 VITE_HUMAN_AGENT_AVAILABLE_HOURS  ✅ Set
 VITE_HUMAN_AGENT_TIMEZONE         ✅ Set
 ```
 
 ### App
+
 ```
 VITE_APP_URL               ✅ Set
 ```
@@ -87,12 +97,12 @@ VITE_APP_URL               ✅ Set
 
 ## 📂 File Locations
 
-| Purpose | File | Action |
-|---------|------|--------|
-| **Define** | `client/lib/env-config.ts` | Edit this file |
-| **Set Values** | Builder.io Settings | Add environment variables |
-| **Template** | `.env.example` | Reference only |
-| **Use** | Any component | `import { envConfig }` |
+| Purpose        | File                       | Action                    |
+| -------------- | -------------------------- | ------------------------- |
+| **Define**     | `client/lib/env-config.ts` | Edit this file            |
+| **Set Values** | Builder.io Settings        | Add environment variables |
+| **Template**   | `.env.example`             | Reference only            |
+| **Use**        | Any component              | `import { envConfig }`    |
 
 ---
 
@@ -117,7 +127,9 @@ envConfig object in your code
 **Add Gmail configuration:**
 
 ### 1. Edit `client/lib/env-config.ts`
+
 Add this to the `envConfig` object:
+
 ```typescript
 email: {
   user: import.meta.env.VITE_EMAIL_USER || "",
@@ -126,38 +138,42 @@ email: {
 ```
 
 ### 2. Set in Builder.io Settings
+
 Add two variables:
+
 ```
 Name: VITE_EMAIL_USER
 Value: ritvik@gmail.com
 
-Name: VITE_EMAIL_PASSWORD  
+Name: VITE_EMAIL_PASSWORD
 Value: app-password-here
 ```
 
 ### 3. Use in Code
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 
-console.log(envConfig.email.user);      // ritvik@gmail.com
-console.log(envConfig.email.password);  // app-password-here
+console.log(envConfig.email.user); // ritvik@gmail.com
+console.log(envConfig.email.password); // app-password-here
 ```
 
 ---
 
 ## 🚨 Important Rules
 
-| Rule | ✅ Correct | ❌ Wrong |
-|------|-----------|----------|
-| **Prefix** | `VITE_MY_VAR` | `MY_VAR` |
-| **Case** | `VITE_API_KEY` | `vite_api_key` |
-| **Default** | `\|\| ""` | (no default) |
+| Rule        | ✅ Correct     | ❌ Wrong       |
+| ----------- | -------------- | -------------- |
+| **Prefix**  | `VITE_MY_VAR`  | `MY_VAR`       |
+| **Case**    | `VITE_API_KEY` | `vite_api_key` |
+| **Default** | `\|\| ""`      | (no default)   |
 
 ---
 
 ## 🔍 Check It Works
 
 ### Option 1: Browser Console
+
 ```javascript
 // Press F12 → Console tab
 import { envConfig } from "@/lib/env-config";
@@ -166,11 +182,13 @@ console.log(envConfig);
 ```
 
 ### Option 2: API Endpoint
+
 ```
 http://localhost:8080/api/config-status
 ```
 
 ### Option 3: In Code
+
 ```typescript
 console.log(envConfig.myFeature.myVar);
 ```
@@ -180,6 +198,7 @@ console.log(envConfig.myFeature.myVar);
 ## 🎯 Common Tasks
 
 ### Add API Key
+
 ```typescript
 // In env-config.ts
 myService: {
@@ -194,6 +213,7 @@ const key = envConfig.myService.apiKey;
 ```
 
 ### Add Contact Info
+
 ```typescript
 // In env-config.ts
 contact: {
@@ -210,6 +230,7 @@ console.log(envConfig.contact.email);
 ```
 
 ### Add Feature Flag
+
 ```typescript
 // In env-config.ts
 features: {

@@ -68,10 +68,10 @@ async function detectTableName(): Promise<string> {
 
     // Neither table exists
     console.error(
-      "❌ Neither 'conversations' nor 'chat_sessions' table found. Create tables in Supabase."
+      "❌ Neither 'conversations' nor 'chat_sessions' table found. Create tables in Supabase.",
     );
     throw new Error(
-      "Database tables not found. See START_HERE.md for setup instructions."
+      "Database tables not found. See START_HERE.md for setup instructions.",
     );
   } catch (error) {
     console.error("Error detecting table name:", error);
@@ -82,7 +82,9 @@ async function detectTableName(): Promise<string> {
 /**
  * Start a new conversation
  */
-export async function createConversation(userId?: string): Promise<Conversation> {
+export async function createConversation(
+  userId?: string,
+): Promise<Conversation> {
   try {
     const tableName = await detectTableName();
 
@@ -110,7 +112,7 @@ export async function createConversation(userId?: string): Promise<Conversation>
 export async function saveMessage(
   conversationId: string,
   type: "user" | "bot",
-  content: string
+  content: string,
 ): Promise<Message> {
   try {
     const tableName = await detectTableName();
@@ -158,7 +160,7 @@ export async function saveUserIntent(
   userMessage: string,
   botResponse: string,
   detectedIntent: string,
-  category: string
+  category: string,
 ): Promise<UserIntent> {
   try {
     const { data, error } = await supabase
@@ -192,7 +194,7 @@ export async function saveUserIntent(
  */
 export async function saveSatisfactionFeedback(
   intentId: string,
-  rating: number
+  rating: number,
 ): Promise<UserIntent> {
   try {
     if (rating < 1 || rating > 5) {
@@ -222,7 +224,7 @@ export async function saveSatisfactionFeedback(
  * Get all conversations for analytics
  */
 export async function getConversationHistory(
-  userId?: string
+  userId?: string,
 ): Promise<Conversation[]> {
   try {
     const tableName = await detectTableName();
@@ -253,7 +255,7 @@ export async function getConversationHistory(
  * Get all messages from a conversation
  */
 export async function getConversationMessages(
-  conversationId: string
+  conversationId: string,
 ): Promise<Message[]> {
   try {
     const { data, error } = await supabase
@@ -279,7 +281,7 @@ export async function getConversationMessages(
  */
 export async function getUserIntents(
   conversationId?: string,
-  limit: number = 100
+  limit: number = 100,
 ): Promise<UserIntent[]> {
   try {
     let query = supabase.from("user_intents").select("*");
@@ -315,10 +317,10 @@ export async function testSupabaseConnection(): Promise<boolean> {
 
     if (!url || !key) {
       console.error(
-        "❌ Supabase credentials not found in environment variables"
+        "❌ Supabase credentials not found in environment variables",
       );
       console.error(
-        "Make sure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in .env"
+        "Make sure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set in .env",
       );
       return false;
     }
@@ -345,12 +347,12 @@ export async function testSupabaseConnection(): Promise<boolean> {
         error.message.includes("does not exist")
       ) {
         console.error(
-          "⚠️ The tables don't exist. Please run the SQL setup in Supabase."
+          "⚠️ The tables don't exist. Please run the SQL setup in Supabase.",
         );
         console.error("See START_HERE.md for instructions.");
       } else if (error.message && error.message.includes("permission")) {
         console.error(
-          "⚠️ Permission denied. Check Row Level Security (RLS) policies in Supabase."
+          "⚠️ Permission denied. Check Row Level Security (RLS) policies in Supabase.",
         );
       }
 

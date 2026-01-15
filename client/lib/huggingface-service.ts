@@ -49,7 +49,7 @@ function getApiToken(): string {
   const token = import.meta.env.VITE_HUGGINGFACE_API_KEY;
   if (!token) {
     throw new Error(
-      "VITE_HUGGINGFACE_API_KEY is not set. Please add it to your .env file."
+      "VITE_HUGGINGFACE_API_KEY is not set. Please add it to your .env file.",
     );
   }
   return token;
@@ -61,7 +61,7 @@ function getApiToken(): string {
  */
 function buildVicunaPrompt(
   userMessage: string,
-  conversationHistory: Message[] = []
+  conversationHistory: Message[] = [],
 ): string {
   let prompt = `${SYSTEM_PROMPT}\n\n`;
 
@@ -88,7 +88,7 @@ function buildVicunaPrompt(
  */
 export async function getContextualAIResponse(
   userMessage: string,
-  conversationHistory: Message[] = []
+  conversationHistory: Message[] = [],
 ): Promise<string> {
   try {
     const apiToken = getApiToken();
@@ -97,9 +97,7 @@ export async function getContextualAIResponse(
     const prompt = buildVicunaPrompt(userMessage, conversationHistory);
 
     console.log("📤 Sending to Hugging Face Inference API...");
-    console.log(
-      `Context: ${conversationHistory.length} previous messages`
-    );
+    console.log(`Context: ${conversationHistory.length} previous messages`);
 
     // Set up timeout (30 seconds for AI response)
     const controller = new AbortController();
@@ -128,7 +126,7 @@ export async function getContextualAIResponse(
             },
           }),
           signal: controller.signal,
-        }
+        },
       );
 
       clearTimeout(timeoutId);
@@ -138,16 +136,20 @@ export async function getContextualAIResponse(
         console.error("❌ Hugging Face API Error:", errorData);
 
         if (response.status === 401) {
-          throw new Error("Invalid Hugging Face API token. Check VITE_HUGGINGFACE_API_KEY.");
+          throw new Error(
+            "Invalid Hugging Face API token. Check VITE_HUGGINGFACE_API_KEY.",
+          );
         } else if (response.status === 429) {
           throw new Error("Rate limit exceeded. Please wait and try again.");
         } else if (response.status === 503) {
-          throw new Error("Model is loading or unavailable. Try again in a moment.");
+          throw new Error(
+            "Model is loading or unavailable. Try again in a moment.",
+          );
         } else {
           throw new Error(
             (errorData as Record<string, unknown>).error?.[0] ||
               (errorData as Record<string, unknown>).error ||
-              "Failed to get response from Hugging Face"
+              "Failed to get response from Hugging Face",
           );
         }
       }
@@ -175,7 +177,9 @@ export async function getContextualAIResponse(
       // Extract only the assistant's response (remove the prompt we sent)
       const assistantStart = content.lastIndexOf("Assistant:");
       if (assistantStart !== -1) {
-        content = content.substring(assistantStart + "Assistant:".length).trim();
+        content = content
+          .substring(assistantStart + "Assistant:".length)
+          .trim();
       }
 
       // Clean up the response
@@ -188,7 +192,9 @@ export async function getContextualAIResponse(
 
       if (fetchError instanceof Error) {
         if (fetchError.name === "AbortError") {
-          throw new Error("Request timeout. The AI model is taking too long to respond.");
+          throw new Error(
+            "Request timeout. The AI model is taking too long to respond.",
+          );
         }
         throw fetchError;
       }
@@ -239,7 +245,7 @@ export async function testHuggingFaceConnection(): Promise<boolean> {
             },
           }),
           signal: controller.signal,
-        }
+        },
       );
 
       clearTimeout(timeoutId);
@@ -281,7 +287,9 @@ export async function testHuggingFaceConnection(): Promise<boolean> {
       // Provide helpful debugging info
       console.info("💡 Debugging tips:");
       console.info("  1. Check that VITE_HUGGINGFACE_API_KEY is set correctly");
-      console.info("  2. Verify the API key hasn't expired at https://huggingface.co/settings/tokens");
+      console.info(
+        "  2. Verify the API key hasn't expired at https://huggingface.co/settings/tokens",
+      );
       console.info("  3. Check your network connection");
       console.info("  4. Try again in a moment (model might be loading)");
       console.info("  5. As a fallback, you can use OpenAI instead");

@@ -29,20 +29,34 @@ export function createServer() {
         environment: process.env.NODE_ENV || "development",
         supabase: {
           url: process.env.VITE_SUPABASE_URL ? "✓ configured" : "✗ not set",
-          anonKey: process.env.VITE_SUPABASE_ANON_KEY ? "✓ configured" : "✗ not set",
-          serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ? "✓ configured" : "✗ not set",
+          anonKey: process.env.VITE_SUPABASE_ANON_KEY
+            ? "✓ configured"
+            : "✗ not set",
+          serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY
+            ? "✓ configured"
+            : "✗ not set",
         },
         ai: {
-          huggingface: process.env.VITE_HUGGINGFACE_API_KEY ? "✓ configured" : "✗ not set",
-          openai: process.env.VITE_OPENAI_API_KEY ? "✓ configured" : "✗ not set",
+          huggingface: process.env.VITE_HUGGINGFACE_API_KEY
+            ? "✓ configured"
+            : "✗ not set",
+          openai: process.env.VITE_OPENAI_API_KEY
+            ? "✓ configured"
+            : "✗ not set",
         },
         shopify: {
-          storeDomain: process.env.VITE_SHOPIFY_STORE_DOMAIN ? "✓ configured" : "✗ not set",
-          adminToken: process.env.SHOPIFY_ADMIN_API_TOKEN ? "✓ configured" : "✗ not set",
+          storeDomain: process.env.VITE_SHOPIFY_STORE_DOMAIN
+            ? "✓ configured"
+            : "✗ not set",
+          adminToken: process.env.SHOPIFY_ADMIN_API_TOKEN
+            ? "✓ configured"
+            : "✗ not set",
         },
         gmail: {
           user: process.env.GMAIL_USER ? "✓ configured" : "✗ not set",
-          appPassword: process.env.GMAIL_APP_PASSWORD ? "✓ configured" : "✗ not set",
+          appPassword: process.env.GMAIL_APP_PASSWORD
+            ? "✓ configured"
+            : "✗ not set",
         },
         admin: {
           emails: process.env.VITE_ADMIN_EMAILS ? "✓ configured" : "✗ not set",

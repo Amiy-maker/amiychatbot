@@ -18,38 +18,46 @@
 All 16 environment variables from your `.env.local` file have been set in the Docker development environment:
 
 **Database & Auth:**
+
 - `VITE_SUPABASE_URL` → https://gznrqwegosaynvtklpzz.supabase.co
 - `VITE_SUPABASE_ANON_KEY` → [Configured]
 - `SUPABASE_SERVICE_ROLE_KEY` → [Configured]
 
 **AI Services:**
+
 - `VITE_HUGGINGFACE_API_KEY` → [Configured]
 - `VITE_HUGGINGFACE_MODEL` → google/flan-t5-large
 
 **E-Commerce:**
+
 - `VITE_SHOPIFY_STORE_DOMAIN` → c30a6c-57.myshopify.com
 - `SHOPIFY_ADMIN_API_TOKEN` → [Configured]
 
 **Email:**
+
 - `GMAIL_USER` → ritvik@mayinbrands.com
 - `GMAIL_APP_PASSWORD` → [Configured]
 
 **Admin & Support:**
+
 - `VITE_ADMIN_EMAILS` → ritvik@mayinbrands.com, mohit@mayinbrands.com
 - `VITE_SUPPORT_EMAIL` → support@mayinbrands.com
 - `VITE_SUPPORT_PHONE` → +91-9039075533
 - `VITE_SUPPORT_HOURS` → Monday-Friday, 9 AM - 5 PM IST
 
 **Human Agent:**
+
 - `VITE_HUMAN_AGENT_AVAILABLE_HOURS` → 10-17
 - `VITE_HUMAN_AGENT_TIMEZONE` → Asia/Kolkata
 
 **App:**
+
 - `VITE_APP_URL` → http://localhost:3000
 
 ### 2. Code Updated
 
 **New Files Created:**
+
 - `client/lib/env-config.ts` - Centralized configuration module
 - `.env.example` - Environment variables template
 - `ENV_SETUP.md` - Comprehensive setup guide
@@ -57,6 +65,7 @@ All 16 environment variables from your `.env.local` file have been set in the Do
 - Plus 7 more documentation files
 
 **Files Modified:**
+
 - `client/main.tsx` - Added environment logging
 - `server/index.ts` - Added config status endpoint
 
@@ -86,6 +95,7 @@ All 16 environment variables from your `.env.local` file have been set in the Do
    - Left sidebar → SQL Editor
 
 3. **Copy & Paste SQL:**
+
    ```sql
    -- Copy the SQL from START_HERE.md or SETUP_CHECKLIST.md
    -- It includes:
@@ -113,21 +123,22 @@ All 16 environment variables from your `.env.local` file have been set in the Do
 
 ## Configuration Checklist
 
-| Component | Status | Action | Doc |
-|-----------|--------|--------|-----|
-| **Environment Variables** | ✅ Done | None | [ENV_SETUP.md](./ENV_SETUP.md) |
-| **Supabase Project** | ✅ Exists | None | [REQUIRED_SETUP_STEPS.md](./REQUIRED_SETUP_STEPS.md) |
-| **Database Tables** | ❌ Missing | **Create** | [START_HERE.md](./START_HERE.md) |
-| **RLS Policies** | ❌ Missing | **Create** | [SETUP_CHECKLIST.md](./SETUP_CHECKLIST.md) |
-| **Helper Functions** | ❌ Missing | **Create** | [REQUIRED_SETUP_STEPS.md](./REQUIRED_SETUP_STEPS.md) |
-| **Dev Server** | ✅ Running | None | [README_ENVIRONMENT.md](./README_ENVIRONMENT.md) |
-| **Code Configuration** | ✅ Done | None | [ENV_USAGE_GUIDE.md](./ENV_USAGE_GUIDE.md) |
+| Component                 | Status     | Action     | Doc                                                  |
+| ------------------------- | ---------- | ---------- | ---------------------------------------------------- |
+| **Environment Variables** | ✅ Done    | None       | [ENV_SETUP.md](./ENV_SETUP.md)                       |
+| **Supabase Project**      | ✅ Exists  | None       | [REQUIRED_SETUP_STEPS.md](./REQUIRED_SETUP_STEPS.md) |
+| **Database Tables**       | ❌ Missing | **Create** | [START_HERE.md](./START_HERE.md)                     |
+| **RLS Policies**          | ❌ Missing | **Create** | [SETUP_CHECKLIST.md](./SETUP_CHECKLIST.md)           |
+| **Helper Functions**      | ❌ Missing | **Create** | [REQUIRED_SETUP_STEPS.md](./REQUIRED_SETUP_STEPS.md) |
+| **Dev Server**            | ✅ Running | None       | [README_ENVIRONMENT.md](./README_ENVIRONMENT.md)     |
+| **Code Configuration**    | ✅ Done    | None       | [ENV_USAGE_GUIDE.md](./ENV_USAGE_GUIDE.md)           |
 
 ---
 
 ## Documentation Guide
 
 ### Quick Start (Start Here)
+
 1. **[START_HERE.md](./START_HERE.md)** - 2 min read
    - What needs to be done
    - SQL code to run
@@ -139,6 +150,7 @@ All 16 environment variables from your `.env.local` file have been set in the Do
    - Verification steps
 
 ### Detailed Guides
+
 3. **[QUICK_START.md](./QUICK_START.md)** - 5 min read
    - Overview of setup
    - Configuration status
@@ -150,6 +162,7 @@ All 16 environment variables from your `.env.local` file have been set in the Do
    - Comprehensive troubleshooting
 
 ### Reference Documentation
+
 5. **[ENV_SETUP.md](./ENV_SETUP.md)** - 20 min read
    - How to obtain API keys
    - Security best practices
@@ -187,21 +200,27 @@ All 16 environment variables from your `.env.local` file have been set in the Do
 ## Which Document Should I Read?
 
 ### If You Want to Get Started Immediately
+
 → **[START_HERE.md](./START_HERE.md)** (2 min) + SQL code
 
 ### If You Want a Visual Guide
+
 → **[SETUP_CHECKLIST.md](./SETUP_CHECKLIST.md)** (3 min)
 
 ### If You Want Step-by-Step Instructions
+
 → **[REQUIRED_SETUP_STEPS.md](./REQUIRED_SETUP_STEPS.md)** (15 min)
 
 ### If Something Isn't Working
+
 → **[ENV_SETUP.md](./ENV_SETUP.md)** (Troubleshooting section)
 
 ### If You Want to Understand the Code
+
 → **[ENV_USAGE_GUIDE.md](./ENV_USAGE_GUIDE.md)** (Developer guide)
 
 ### If You Want to Understand What Was Done
+
 → **[ENVIRONMENT_SETUP_SUMMARY.md](./ENVIRONMENT_SETUP_SUMMARY.md)**
 
 ---
@@ -209,22 +228,26 @@ All 16 environment variables from your `.env.local` file have been set in the Do
 ## Next Steps
 
 ### Immediate (Right Now)
+
 1. Read: [START_HERE.md](./START_HERE.md)
 2. Go to: https://supabase.com
 3. Create: 3 database tables (5 min)
 4. Test: `/chat` page
 
 ### Short Term (Today)
+
 - Verify all services are connected
 - Test chat functionality end-to-end
 - Review code examples in [ENV_USAGE_GUIDE.md](./ENV_USAGE_GUIDE.md)
 
 ### Medium Term (This Week)
+
 - Test all features
 - Implement optional features (Shopify, Gmail)
 - Set up error monitoring (Sentry)
 
 ### Before Production
+
 - Configure production environment variables
 - Set up production Supabase
 - Test production build
@@ -265,6 +288,7 @@ Application:
 ## Services Status
 
 ### ✅ Operational
+
 - **Supabase** - Credentials configured, project exists
 - **HuggingFace** - API key configured
 - **Shopify** - Credentials configured
@@ -274,10 +298,13 @@ Application:
 - **Dev Server** - Running
 
 ### ⚠️ Pending
+
 - **Database Tables** - Not created yet
 
 ### Once Tables Are Created
+
 All services will be:
+
 - ✅ Configured
 - ✅ Connected
 - ✅ Tested
@@ -290,36 +317,43 @@ All services will be:
 Once database is set up:
 
 ✅ **Chat with AI**
+
 - Real-time responses from HuggingFace
 - Contextual conversation history
 - Error handling and fallbacks
 
 ✅ **Conversation Tracking**
+
 - Save all conversations in Supabase
 - Track conversation metadata
 - Analytics ready
 
 ✅ **User Intent Detection**
+
 - Detect what users are asking about
 - Categorize requests
 - Learning system
 
 ✅ **Admin Features**
+
 - Admin email recognition
 - Admin-only functionality
 - Multiple admin support
 
 ✅ **Support System**
+
 - Support contact information
 - Business hours tracking
 - Human agent integration ready
 
 ✅ **E-Commerce Ready**
+
 - Shopify integration configured
 - Can add product management
 - Store synchronization ready
 
 ✅ **Email System**
+
 - Gmail configured
 - Can send notifications
 - Email templates ready
@@ -329,30 +363,35 @@ Once database is set up:
 ## Support & Help
 
 ### For Quick Answers
+
 → [START_HERE.md](./START_HERE.md)
 
 ### For Setup Issues
+
 → [REQUIRED_SETUP_STEPS.md](./REQUIRED_SETUP_STEPS.md)
 
 ### For Troubleshooting
+
 → [ENV_SETUP.md](./ENV_SETUP.md) → Troubleshooting
 
 ### For Development
+
 → [ENV_USAGE_GUIDE.md](./ENV_USAGE_GUIDE.md)
 
 ### For Understanding Changes
+
 → [ENVIRONMENT_SETUP_SUMMARY.md](./ENVIRONMENT_SETUP_SUMMARY.md)
 
 ---
 
 ## Summary
 
-| What | Status | Time | Doc |
-|------|--------|------|-----|
-| Read overview | ← You're here | 5 min | This file |
-| Create DB tables | ⚠️ TODO | 5 min | [START_HERE.md](./START_HERE.md) |
-| Test application | ⚠️ TODO | 2 min | [SETUP_CHECKLIST.md](./SETUP_CHECKLIST.md) |
-| **Total time** | | **12 min** | |
+| What             | Status        | Time       | Doc                                        |
+| ---------------- | ------------- | ---------- | ------------------------------------------ |
+| Read overview    | ← You're here | 5 min      | This file                                  |
+| Create DB tables | ⚠️ TODO       | 5 min      | [START_HERE.md](./START_HERE.md)           |
+| Test application | ⚠️ TODO       | 2 min      | [SETUP_CHECKLIST.md](./SETUP_CHECKLIST.md) |
+| **Total time**   |               | **12 min** |                                            |
 
 ---
 
@@ -361,6 +400,7 @@ Once database is set up:
 **95% complete** - Just need to create database tables.
 
 ### The One Task:
+
 1. Open Supabase
 2. Paste SQL
 3. Click Run

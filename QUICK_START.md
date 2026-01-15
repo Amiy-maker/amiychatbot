@@ -18,18 +18,19 @@ Your environment variables are already configured. **The only thing missing** is
 
 ### Quick Summary
 
-| Item | Status | Needed? |
-|------|--------|---------|
-| Supabase Project | ✅ Exists | No |
-| Environment Variables | ✅ Set | No |
-| Database Tables | ❌ Missing | **YES - DO THIS NOW** |
-| Dev Server | ✅ Running | No |
+| Item                  | Status     | Needed?               |
+| --------------------- | ---------- | --------------------- |
+| Supabase Project      | ✅ Exists  | No                    |
+| Environment Variables | ✅ Set     | No                    |
+| Database Tables       | ❌ Missing | **YES - DO THIS NOW** |
+| Dev Server            | ✅ Running | No                    |
 
 ---
 
 ## What to Do (5 minutes)
 
 ### Step 1: Go to Supabase
+
 1. Open https://supabase.com
 2. Sign in
 3. Select project **gznrqwegosaynvtklpzz**
@@ -91,8 +92,8 @@ CREATE POLICY "Allow public update to user_intents" ON user_intents FOR UPDATE U
 CREATE OR REPLACE FUNCTION increment_message_count(conversation_id UUID)
 RETURNS void AS $$
 BEGIN
-  UPDATE conversations 
-  SET total_messages = total_messages + 1 
+  UPDATE conversations
+  SET total_messages = total_messages + 1
   WHERE id = conversation_id;
 END;
 $$ LANGUAGE plpgsql;
@@ -101,11 +102,13 @@ GRANT EXECUTE ON FUNCTION increment_message_count(UUID) TO anon, authenticated;
 ```
 
 ### Step 3: Run It
+
 1. Paste the SQL in Supabase SQL Editor
 2. Click **Run**
 3. Should see "Executed Successfully"
 
 ### Step 4: Verify
+
 1. Go to **Table Editor** (left sidebar)
 2. Should see 3 new tables:
    - ✅ `conversations`
@@ -113,6 +116,7 @@ GRANT EXECUTE ON FUNCTION increment_message_count(UUID) TO anon, authenticated;
    - ✅ `user_intents`
 
 ### Step 5: Test
+
 1. Open browser: http://localhost:8080/chat
 2. Send a message
 3. Should get response from AI
@@ -126,30 +130,31 @@ GRANT EXECUTE ON FUNCTION increment_message_count(UUID) TO anon, authenticated;
 
 All 16 variables are set. Here's what you have:
 
-| Service | Variable | Status |
-|---------|----------|--------|
-| **Supabase** | VITE_SUPABASE_URL | ✅ Set |
-| | VITE_SUPABASE_ANON_KEY | ✅ Set |
-| | SUPABASE_SERVICE_ROLE_KEY | ✅ Set |
-| **HuggingFace** | VITE_HUGGINGFACE_API_KEY | ✅ Set |
-| | VITE_HUGGINGFACE_MODEL | ✅ Set |
-| **Shopify** | VITE_SHOPIFY_STORE_DOMAIN | ✅ Set |
-| | SHOPIFY_ADMIN_API_TOKEN | ✅ Set |
-| **Gmail** | GMAIL_USER | ✅ Set |
-| | GMAIL_APP_PASSWORD | ✅ Set |
-| **Admin & Support** | VITE_ADMIN_EMAILS | ✅ Set |
-| | VITE_SUPPORT_EMAIL | ✅ Set |
-| | VITE_SUPPORT_PHONE | ✅ Set |
-| | VITE_SUPPORT_HOURS | ✅ Set |
-| **Human Agent** | VITE_HUMAN_AGENT_AVAILABLE_HOURS | ✅ Set |
-| | VITE_HUMAN_AGENT_TIMEZONE | ✅ Set |
-| **App** | VITE_APP_URL | ✅ Set |
+| Service             | Variable                         | Status |
+| ------------------- | -------------------------------- | ------ |
+| **Supabase**        | VITE_SUPABASE_URL                | ✅ Set |
+|                     | VITE_SUPABASE_ANON_KEY           | ✅ Set |
+|                     | SUPABASE_SERVICE_ROLE_KEY        | ✅ Set |
+| **HuggingFace**     | VITE_HUGGINGFACE_API_KEY         | ✅ Set |
+|                     | VITE_HUGGINGFACE_MODEL           | ✅ Set |
+| **Shopify**         | VITE_SHOPIFY_STORE_DOMAIN        | ✅ Set |
+|                     | SHOPIFY_ADMIN_API_TOKEN          | ✅ Set |
+| **Gmail**           | GMAIL_USER                       | ✅ Set |
+|                     | GMAIL_APP_PASSWORD               | ✅ Set |
+| **Admin & Support** | VITE_ADMIN_EMAILS                | ✅ Set |
+|                     | VITE_SUPPORT_EMAIL               | ✅ Set |
+|                     | VITE_SUPPORT_PHONE               | ✅ Set |
+|                     | VITE_SUPPORT_HOURS               | ✅ Set |
+| **Human Agent**     | VITE_HUMAN_AGENT_AVAILABLE_HOURS | ✅ Set |
+|                     | VITE_HUMAN_AGENT_TIMEZONE        | ✅ Set |
+| **App**             | VITE_APP_URL                     | ✅ Set |
 
 ---
 
 ## Verify Everything Works
 
 ### Check 1: Configuration Endpoint
+
 ```
 http://localhost:8080/api/config-status
 ```
@@ -157,12 +162,14 @@ http://localhost:8080/api/config-status
 Should show all services as "✓ configured"
 
 ### Check 2: Browser Console
+
 1. Press F12
 2. Go to Console tab
 3. Look for "📋 Environment Configuration"
 4. Should show checkmarks for all services
 
 ### Check 3: Chat Page
+
 1. Go to `/chat`
 2. Check green status indicators in header
 3. Send test message
@@ -172,13 +179,13 @@ Should show all services as "✓ configured"
 
 ## Files Provided
 
-| File | Purpose | Read If |
-|------|---------|---------|
-| **REQUIRED_SETUP_STEPS.md** | Detailed setup guide | You want detailed steps |
-| **QUICK_START.md** | This file - quick reference | You want quick overview |
-| **ENV_SETUP.md** | Complete setup guide | Something isn't working |
-| **ENV_USAGE_GUIDE.md** | How to use config in code | You're developing features |
-| **README_ENVIRONMENT.md** | Overview | You want context |
+| File                        | Purpose                     | Read If                    |
+| --------------------------- | --------------------------- | -------------------------- |
+| **REQUIRED_SETUP_STEPS.md** | Detailed setup guide        | You want detailed steps    |
+| **QUICK_START.md**          | This file - quick reference | You want quick overview    |
+| **ENV_SETUP.md**            | Complete setup guide        | Something isn't working    |
+| **ENV_USAGE_GUIDE.md**      | How to use config in code   | You're developing features |
+| **README_ENVIRONMENT.md**   | Overview                    | You want context           |
 
 ---
 
@@ -189,6 +196,7 @@ A: No! They're already set in the Docker environment.
 
 **Q: What tables do I need to create?**
 A: Three tables:
+
 - `conversations` - Stores chat conversations
 - `messages` - Stores individual messages
 - `user_intents` - Stores user intent and learning data
@@ -206,13 +214,13 @@ A: Check `REQUIRED_SETUP_STEPS.md` → Troubleshooting section
 
 ## Timeline
 
-| Step | Time | Task |
-|------|------|------|
-| 1 | 1 min | Open Supabase SQL Editor |
-| 2 | 1 min | Copy & paste SQL |
-| 3 | 1 min | Click Run |
-| 4 | 1 min | Verify tables created |
-| 5 | 1 min | Test chat page |
+| Step | Time  | Task                     |
+| ---- | ----- | ------------------------ |
+| 1    | 1 min | Open Supabase SQL Editor |
+| 2    | 1 min | Copy & paste SQL         |
+| 3    | 1 min | Click Run                |
+| 4    | 1 min | Verify tables created    |
+| 5    | 1 min | Test chat page           |
 
 **Total: ~5 minutes** ⏱️
 
@@ -227,6 +235,7 @@ Once the database is set up:
 3. ✅ **Services Connected**
 
 You can now:
+
 - 💬 Use the chat with AI
 - 📊 Track conversations
 - 🎯 Store user intents

@@ -2,7 +2,7 @@
 
 ## The Simple Version
 
-**Good news:** 95% of the setup is already done! 
+**Good news:** 95% of the setup is already done!
 
 **What's left:** Create 3 database tables in Supabase (takes 5 minutes)
 
@@ -10,29 +10,32 @@
 
 ## ⚡ Quick Summary
 
-| What | Status | Action |
-|------|--------|--------|
-| Environment Variables | ✅ DONE | Nothing to do |
-| Source Code | ✅ DONE | Nothing to do |
-| Dev Server | ✅ RUNNING | Nothing to do |
-| **Supabase Tables** | ❌ PENDING | **← YOU NEED TO DO THIS** |
+| What                  | Status     | Action                    |
+| --------------------- | ---------- | ------------------------- |
+| Environment Variables | ✅ DONE    | Nothing to do             |
+| Source Code           | ✅ DONE    | Nothing to do             |
+| Dev Server            | ✅ RUNNING | Nothing to do             |
+| **Supabase Tables**   | ❌ PENDING | **← YOU NEED TO DO THIS** |
 
 ---
 
 ## 📌 One Task: Create Database Tables
 
 ### What You Need
+
 - Your Supabase project (already created)
 - The SQL code (provided below)
 
 ### How to Do It
 
 **1. Open Supabase**
+
 - Go to: https://supabase.com
 - Sign in
 - Select project: **gznrqwegosaynvtklpzz**
 
 **2. Go to SQL Editor**
+
 - Left sidebar → Click "SQL Editor"
 
 **3. Copy This Code**
@@ -88,8 +91,8 @@ CREATE POLICY "Allow public update to user_intents" ON user_intents FOR UPDATE U
 CREATE OR REPLACE FUNCTION increment_message_count(conversation_id UUID)
 RETURNS void AS $$
 BEGIN
-  UPDATE conversations 
-  SET total_messages = total_messages + 1 
+  UPDATE conversations
+  SET total_messages = total_messages + 1
   WHERE id = conversation_id;
 END;
 $$ LANGUAGE plpgsql;
@@ -98,13 +101,16 @@ GRANT EXECUTE ON FUNCTION increment_message_count(UUID) TO anon, authenticated;
 ```
 
 **4. Paste It**
+
 - In Supabase SQL Editor, paste the code
 
 **5. Click Run**
+
 - Click the blue "Run" button
 - Should see: "Executed successfully"
 
 **6. Verify**
+
 - Left sidebar → Click "Table Editor"
 - Should see 3 new tables:
   - ✅ conversations
@@ -127,7 +133,9 @@ The app will work! Test it:
 ## What's Already Configured (No Action Needed)
 
 ### Environment Variables ✅
+
 All 16 variables are set:
+
 - Supabase credentials
 - HuggingFace API key
 - Shopify tokens
@@ -136,6 +144,7 @@ All 16 variables are set:
 - Support information
 
 ### Code ✅
+
 - Codebase updated
 - Configuration module created
 - Dev server running
@@ -146,16 +155,19 @@ All 16 variables are set:
 ## Troubleshooting
 
 **Q: What if I see an error?**
+
 - Make sure you copied the entire SQL code
 - Check that you're in SQL Editor (not something else)
 - Click Run again
 
 **Q: What if tables don't appear?**
+
 - Refresh the browser
 - Go to Table Editor
 - Should see the 3 tables
 
 **Q: What if chat still doesn't work?**
+
 - Check browser console (F12)
 - Should show tables exist
 - Check `/api/config-status` endpoint
@@ -169,7 +181,7 @@ These are already set. **No action needed:**
 ```
 ✅ Supabase URL + Keys
 ✅ HuggingFace API Key
-✅ Shopify Credentials  
+✅ Shopify Credentials
 ✅ Gmail Credentials
 ✅ Admin Emails
 ✅ Support Info
@@ -181,14 +193,14 @@ These are already set. **No action needed:**
 
 ## Time Estimate
 
-| Task | Time |
-|------|------|
-| Open Supabase | 1 min |
-| Copy SQL | 1 min |
-| Paste & Run | 1 min |
-| Verify Tables | 1 min |
-| Test Chat | 1 min |
-| **TOTAL** | **5 min** |
+| Task          | Time      |
+| ------------- | --------- |
+| Open Supabase | 1 min     |
+| Copy SQL      | 1 min     |
+| Paste & Run   | 1 min     |
+| Verify Tables | 1 min     |
+| Test Chat     | 1 min     |
+| **TOTAL**     | **5 min** |
 
 ---
 
@@ -197,6 +209,7 @@ These are already set. **No action needed:**
 Just create those 3 tables and everything works.
 
 ### Ready?
+
 👉 Go to: **https://supabase.com**
 
 ---

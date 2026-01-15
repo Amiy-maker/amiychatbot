@@ -9,18 +9,23 @@ Your application has been successfully configured with all environment variables
 All 16 environment variables have been set in the development environment:
 
 **Database & Authentication:**
+
 - Supabase URL, Anon Key, and Service Role Key
 
 **AI Services:**
+
 - HuggingFace API Key and Model (google/flan-t5-large)
 
 **E-Commerce:**
+
 - Shopify Store Domain and Admin API Token
 
 **Email:**
+
 - Gmail User and App Password
 
 **Admin & Support:**
+
 - Admin emails, Support email, phone, and hours
 - Human agent availability hours and timezone
 - Application URL
@@ -89,10 +94,12 @@ const hfApiKey = envConfig.huggingface.apiKey;
 ## Files to Know
 
 ### Configuration
+
 - `client/lib/env-config.ts` - Main configuration module
 - `server/index.ts` - Server with config status endpoint
 
 ### Documentation
+
 - `ENV_SETUP.md` - How to set up environment variables
 - `ENV_USAGE_GUIDE.md` - How to use config in code
 - `ENV_SETUP.md` - Troubleshooting guide
@@ -100,6 +107,7 @@ const hfApiKey = envConfig.huggingface.apiKey;
 - `.env.example` - Template for env variables
 
 ### Application
+
 - `client/pages/Chat.tsx` - Uses Supabase + HuggingFace
 - `client/lib/supabase.ts` - Supabase client
 - `client/lib/huggingface-service.ts` - AI service
@@ -107,12 +115,14 @@ const hfApiKey = envConfig.huggingface.apiKey;
 ## Testing
 
 ### Test 1: View Configuration
+
 1. Open browser DevTools (F12)
 2. Go to Console tab
 3. Look for "📋 Environment Configuration" message
 4. Should see all configured services
 
 ### Test 2: Check Status Endpoint
+
 ```bash
 curl http://localhost:8080/api/config-status
 ```
@@ -120,6 +130,7 @@ curl http://localhost:8080/api/config-status
 Should return JSON with all service statuses.
 
 ### Test 3: Test Chat Page
+
 1. Navigate to `/chat`
 2. Look at header status indicators
 3. Should show green indicators for:
@@ -130,39 +141,42 @@ Should return JSON with all service statuses.
 
 ## Environment Variables Reference
 
-| Variable | Type | Configured | Location |
-|----------|------|-----------|----------|
-| VITE_SUPABASE_URL | Required | ✅ | Client |
-| VITE_SUPABASE_ANON_KEY | Required | ✅ | Client |
-| SUPABASE_SERVICE_ROLE_KEY | Required | ✅ | Server |
-| VITE_HUGGINGFACE_API_KEY | Required | ✅ | Client |
-| VITE_HUGGINGFACE_MODEL | Required | ✅ | Client |
-| VITE_SHOPIFY_STORE_DOMAIN | Optional | ✅ | Client |
-| SHOPIFY_ADMIN_API_TOKEN | Optional | ✅ | Server |
-| GMAIL_USER | Optional | ✅ | Server |
-| GMAIL_APP_PASSWORD | Optional | ✅ | Server |
-| VITE_ADMIN_EMAILS | Optional | ✅ | Client |
-| VITE_SUPPORT_EMAIL | Optional | ✅ | Client |
-| VITE_SUPPORT_PHONE | Optional | ✅ | Client |
-| VITE_SUPPORT_HOURS | Optional | ✅ | Client |
-| VITE_HUMAN_AGENT_AVAILABLE_HOURS | Optional | ✅ | Client |
-| VITE_HUMAN_AGENT_TIMEZONE | Optional | ✅ | Client |
-| VITE_APP_URL | Optional | ✅ | Client |
+| Variable                         | Type     | Configured | Location |
+| -------------------------------- | -------- | ---------- | -------- |
+| VITE_SUPABASE_URL                | Required | ✅         | Client   |
+| VITE_SUPABASE_ANON_KEY           | Required | ✅         | Client   |
+| SUPABASE_SERVICE_ROLE_KEY        | Required | ✅         | Server   |
+| VITE_HUGGINGFACE_API_KEY         | Required | ✅         | Client   |
+| VITE_HUGGINGFACE_MODEL           | Required | ✅         | Client   |
+| VITE_SHOPIFY_STORE_DOMAIN        | Optional | ✅         | Client   |
+| SHOPIFY_ADMIN_API_TOKEN          | Optional | ✅         | Server   |
+| GMAIL_USER                       | Optional | ✅         | Server   |
+| GMAIL_APP_PASSWORD               | Optional | ✅         | Server   |
+| VITE_ADMIN_EMAILS                | Optional | ✅         | Client   |
+| VITE_SUPPORT_EMAIL               | Optional | ✅         | Client   |
+| VITE_SUPPORT_PHONE               | Optional | ✅         | Client   |
+| VITE_SUPPORT_HOURS               | Optional | ✅         | Client   |
+| VITE_HUMAN_AGENT_AVAILABLE_HOURS | Optional | ✅         | Client   |
+| VITE_HUMAN_AGENT_TIMEZONE        | Optional | ✅         | Client   |
+| VITE_APP_URL                     | Optional | ✅         | Client   |
 
 ## Next Steps
 
 ### Development
+
 1. ✅ Configuration complete
 2. ✅ Dev server running
 3. Next: Build features using the configured services
 
 ### Production
+
 1. Note the same environment variables needed
 2. Use Netlify or Vercel MCP integration to deploy
 3. Set environment variables in production platform
 4. Build and deploy
 
 ### Optional Features
+
 - Implement Shopify integration for product management
 - Implement Gmail integration for email notifications
 - Add human agent handoff feature using available hours
@@ -170,12 +184,14 @@ Should return JSON with all service statuses.
 ## Common Tasks
 
 ### To add a new environment variable:
+
 1. Update `client/lib/env-config.ts` with the new variable
 2. Add it to `.env.example`
 3. Set it in Builder.io environment settings
 4. Restart the dev server
 
 ### To use configuration in a new component:
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 
@@ -186,6 +202,7 @@ const MyComponent = () => {
 ```
 
 ### To change a configuration value:
+
 1. Go to Settings in Builder.io
 2. Find the environment variable
 3. Update the value
@@ -194,16 +211,19 @@ const MyComponent = () => {
 ## Troubleshooting
 
 ### Variables Not Loading
+
 → Check `client/lib/env-config.ts` for correct variable names
 → Restart dev server after changing variables
 → Open browser DevTools and check console for errors
 
 ### Services Not Connecting
+
 → Visit `/api/config-status` endpoint
 → Check that all required variables show "✓ configured"
 → Verify API keys are valid (not expired)
 
 ### Build Issues
+
 → Run `pnpm typecheck` to check for TypeScript errors
 → All checks should pass (already verified)
 

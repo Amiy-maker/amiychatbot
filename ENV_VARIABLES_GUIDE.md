@@ -9,6 +9,7 @@ This is where ALL environment variables are centralized and managed.
 **Location:** `client/lib/env-config.ts`
 
 **What it does:**
+
 - Reads all environment variables from `import.meta.env.*`
 - Organizes them by category (Supabase, AI Services, Admin, Support, etc.)
 - Provides a clean `envConfig` object to use in your code
@@ -19,46 +20,59 @@ This is where ALL environment variables are centralized and managed.
 ## 📋 Current Environment Variables (in env-config.ts)
 
 ### **Supabase**
+
 ```typescript
 supabase: {
   url: import.meta.env.VITE_SUPABASE_URL || "",
   anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || "",
 }
 ```
+
 **Variables:**
+
 - `VITE_SUPABASE_URL` - Your Supabase project URL
 - `VITE_SUPABASE_ANON_KEY` - Public anon key for client access
 
 ### **AI Services (HuggingFace)**
+
 ```typescript
 huggingface: {
   apiKey: import.meta.env.VITE_HUGGINGFACE_API_KEY || "",
   model: import.meta.env.VITE_HUGGINGFACE_MODEL || "google/flan-t5-large",
 }
 ```
+
 **Variables:**
+
 - `VITE_HUGGINGFACE_API_KEY` - Your HuggingFace API key
 - `VITE_HUGGINGFACE_MODEL` - Model name (default: google/flan-t5-large)
 
 ### **AI Services (OpenAI)**
+
 ```typescript
 openai: {
   apiKey: import.meta.env.VITE_OPENAI_API_KEY || "",
 }
 ```
+
 **Variables:**
+
 - `VITE_OPENAI_API_KEY` - Your OpenAI API key
 
 ### **Shopify**
+
 ```typescript
 shopify: {
   storeDomain: import.meta.env.VITE_SHOPIFY_STORE_DOMAIN || "",
 }
 ```
+
 **Variables:**
+
 - `VITE_SHOPIFY_STORE_DOMAIN` - Your Shopify store domain
 
 ### **Admin & Support**
+
 ```typescript
 admin: {
   emails: (import.meta.env.VITE_ADMIN_EMAILS || "").split(",").filter(Boolean),
@@ -70,30 +84,38 @@ support: {
   hours: import.meta.env.VITE_SUPPORT_HOURS || "",
 }
 ```
+
 **Variables:**
+
 - `VITE_ADMIN_EMAILS` - Comma-separated admin emails
 - `VITE_SUPPORT_EMAIL` - Support email address
 - `VITE_SUPPORT_PHONE` - Support phone number
 - `VITE_SUPPORT_HOURS` - Business hours
 
 ### **Human Agent**
+
 ```typescript
 humanAgent: {
   availableHours: import.meta.env.VITE_HUMAN_AGENT_AVAILABLE_HOURS || "10-17",
   timezone: import.meta.env.VITE_HUMAN_AGENT_TIMEZONE || "Asia/Kolkata",
 }
 ```
+
 **Variables:**
+
 - `VITE_HUMAN_AGENT_AVAILABLE_HOURS` - Hours (format: "10-17")
 - `VITE_HUMAN_AGENT_TIMEZONE` - Timezone
 
 ### **Application**
+
 ```typescript
 app: {
   url: import.meta.env.VITE_APP_URL || "http://localhost:3000",
 }
 ```
+
 **Variables:**
+
 - `VITE_APP_URL` - Your application URL
 
 ---
@@ -107,13 +129,13 @@ Edit `client/lib/env-config.ts` and add to the `envConfig` object:
 ```typescript
 export const envConfig = {
   // ... existing config ...
-  
+
   // NEW SECTION: Email Configuration
   email: {
     gmailUser: import.meta.env.VITE_GMAIL_USER || "",
     gmailPassword: import.meta.env.VITE_GMAIL_PASSWORD || "",
   },
-  
+
   // ... rest of config ...
 };
 ```
@@ -145,24 +167,28 @@ const MyComponent = () => {
 ## 📍 Where Variables Are SET
 
 ### Development (Local Testing)
+
 **Location:** Builder.io Settings → Environment Variables
 
 ```
 Click: Settings (top navigation)
 Look for: Environment Variables section
 Add: Name and Value pairs
-Example: 
+Example:
   Name: VITE_GMAIL_USER
   Value: ritvik@mayinbrands.com
 ```
 
 ### Production (Netlify/Vercel)
+
 **Netlify:**
+
 1. Go to Netlify Dashboard
 2. Project Settings → Environment
 3. Add variables there
 
 **Vercel:**
+
 1. Go to Vercel Dashboard
 2. Project Settings → Environment Variables
 3. Add variables there
@@ -172,6 +198,7 @@ Example:
 ## 📍 Where Variables Are USED
 
 ### In Code (React Components)
+
 **File:** Any React component
 
 ```typescript
@@ -184,12 +211,15 @@ const supabaseUrl = envConfig.supabase.url;
 ```
 
 ### In Library Files
+
 **Files:**
+
 - `client/lib/huggingface-service.ts` - Uses `VITE_HUGGINGFACE_API_KEY`
 - `client/lib/supabase.ts` - Uses Supabase credentials
 - `client/pages/Chat.tsx` - Uses configuration
 
 Example:
+
 ```typescript
 // In huggingface-service.ts
 const apiToken = import.meta.env.VITE_HUGGINGFACE_API_KEY;
@@ -224,13 +254,16 @@ All 16 variables are already set in your Builder.io environment:
 ## 🔄 How to Modify Existing Variables
 
 ### Option 1: Via Builder.io Settings (Recommended)
+
 1. Click **[Settings](#open-settings)**
 2. Find the variable you want to change
 3. Edit the Value
 4. Restart dev server
 
 ### Option 2: In Development .env File
+
 Create a `.env.local` file in your project root:
+
 ```
 VITE_SUPABASE_URL=https://your-url.supabase.co
 VITE_SUPABASE_ANON_KEY=your-key
@@ -244,7 +277,9 @@ VITE_HUGGINGFACE_API_KEY=your-hf-key
 ## 🎯 Variable Naming Rules
 
 ### Client-Side Variables (Accessible in React)
+
 Must start with `VITE_` prefix:
+
 ```
 ✅ VITE_SUPABASE_URL
 ✅ VITE_HUGGINGFACE_API_KEY
@@ -252,7 +287,9 @@ Must start with `VITE_` prefix:
 ```
 
 ### Server-Side Variables (Express)
+
 No prefix needed:
+
 ```
 ✅ GMAIL_USER
 ✅ SHOPIFY_ADMIN_API_TOKEN
@@ -294,6 +331,7 @@ No prefix needed:
 ## ⚙️ Configuration Access Methods
 
 ### Method 1: Using the Config Module (Recommended)
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 
@@ -303,12 +341,14 @@ const apiKey = envConfig.huggingface.apiKey;
 ```
 
 ### Method 2: Direct Import.meta Access
+
 ```typescript
 // Less recommended but works
 const url = import.meta.env.VITE_SUPABASE_URL;
 ```
 
 ### Method 3: In Server Code
+
 ```typescript
 // For Express server
 const gmailUser = process.env.GMAIL_USER;
@@ -319,24 +359,29 @@ const gmailUser = process.env.GMAIL_USER;
 ## 🔐 Security Notes
 
 ### Never Store Secrets in Code
+
 ❌ Bad:
+
 ```typescript
 const apiKey = "sk_test_12345"; // Don't do this!
 ```
 
 ✅ Good:
+
 ```typescript
 // Use environment variables instead
 const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
 ```
 
 ### Never Commit .env Files
+
 ```
 .env.local      ❌ Don't commit (has secrets)
 .env.example    ✅ Commit (no secrets)
 ```
 
 ### Variables Are Secure
+
 - Set in Builder.io Settings (not in code)
 - Secrets not exposed to browser (except public keys)
 - Service role keys only on server
@@ -346,11 +391,12 @@ const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
 ## 🧪 How to Test Configuration
 
 ### In Browser Console
+
 ```javascript
 // Press F12 to open DevTools → Console tab
 
 // Test if variables are loaded
-import.meta.env.VITE_SUPABASE_URL
+import.meta.env.VITE_SUPABASE_URL;
 // Should show your URL
 
 // Test config module
@@ -360,6 +406,7 @@ console.log(envConfig);
 ```
 
 ### Check Configuration Endpoint
+
 ```
 Visit: http://localhost:8080/api/config-status
 
@@ -373,6 +420,7 @@ Shows which services are configured
 ### To Add a New Variable:
 
 **1. Add to `client/lib/env-config.ts`:**
+
 ```typescript
 // In the envConfig object
 myFeature: {
@@ -381,10 +429,12 @@ myFeature: {
 ```
 
 **2. Set in Builder.io Settings:**
+
 - Click Settings
 - Add: `VITE_MY_SETTING` = value
 
 **3. Use in Code:**
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 const value = envConfig.myFeature.setting;

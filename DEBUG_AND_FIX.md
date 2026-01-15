@@ -27,6 +27,7 @@ You have 2 errors:
 ### How to Debug
 
 #### Step 1: Check if API Key is Valid
+
 ```bash
 # Open browser DevTools (F12)
 # Go to Console tab
@@ -36,12 +37,15 @@ console.log(import.meta.env.VITE_HUGGINGFACE_API_KEY?.substring(0, 10))
 ```
 
 #### Step 2: Check API Key in Supabase
+
 1. Go to https://huggingface.co
 2. Go to Settings → Access Tokens
 3. Check if your token still exists and is valid
 
 #### Step 3: Test Direct API Call
+
 Open browser console and run:
+
 ```javascript
 const apiKey = import.meta.env.VITE_HUGGINGFACE_API_KEY;
 const url = "https://api-inference.huggingface.co/models/lmsys/vicuna-7b-v1.5";
@@ -57,9 +61,9 @@ fetch(url, {
     parameters: { max_new_tokens: 10 },
   }),
 })
-.then(r => r.json())
-.then(d => console.log(d))
-.catch(e => console.error(e));
+  .then((r) => r.json())
+  .then((d) => console.log(d))
+  .catch((e) => console.error(e));
 ```
 
 ### Possible Solutions
@@ -105,9 +109,11 @@ If HuggingFace is having issues, you can use OpenAI instead:
 ## 🔍 Issue 2: Supabase Table Mismatch Error
 
 ### Root Cause
+
 The error message is very helpful: **"Perhaps you meant the table 'public.chat_sessions'?"**
 
 This means:
+
 - ❌ Table `conversations` doesn't exist
 - ✅ Table `chat_sessions` DOES exist
 
@@ -118,21 +124,23 @@ If `chat_sessions` table exists, update your code to use it:
 **File: `client/lib/supabase-conversations.ts`**
 
 Find and replace all instances:
+
 - Replace `"conversations"` with `"chat_sessions"`
 - Keep everything else the same
 
 **Changes needed:**
+
 ```typescript
 // BEFORE:
 const { data, error } = await supabase
-  .from("conversations")  // ❌ This table doesn't exist
+  .from("conversations") // ❌ This table doesn't exist
   .insert([{ user_id: userId || null }])
   .select()
   .single();
 
 // AFTER:
 const { data, error } = await supabase
-  .from("chat_sessions")  // ✅ This table exists
+  .from("chat_sessions") // ✅ This table exists
   .insert([{ user_id: userId || null }])
   .select()
   .single();
@@ -189,6 +197,7 @@ CREATE POLICY "Allow all intents" ON user_intents FOR ALL USING (true) WITH CHEC
 ### For HuggingFace Error
 
 **Step 1:** Check which is the issue
+
 ```javascript
 // Check if API key exists
 const key = import.meta.env.VITE_HUGGINGFACE_API_KEY;
@@ -197,26 +206,31 @@ console.log("First 20 chars:", key?.substring(0, 20));
 ```
 
 **Step 2:** If key is missing or wrong
+
 - Go to HuggingFace: https://huggingface.co/settings/tokens
 - Generate new token
 - Update in Builder.io Settings
 - Restart dev server
 
 **Step 3:** If network error persists
+
 - Try using OpenAI instead (see below)
 
 ### For Supabase Error
 
 **Step 1:** Check which tables exist
+
 1. Go to Supabase Dashboard
 2. Click "Table Editor"
 3. Look for `chat_sessions` or `conversations`
 
 **Step 2A: If `chat_sessions` exists**
+
 - Update code to use `chat_sessions`
 - See section below for code changes
 
 **Step 2B: If neither table exists**
+
 - Create tables using SQL provided above
 - OR create just `chat_sessions` if that's what you want
 
@@ -241,17 +255,17 @@ Replace all table references:
 ```typescript
 // Line ~35: createConversation function
 const { data, error } = await supabase
-  .from("chat_sessions")  // Changed from "conversations"
+  .from("chat_sessions") // Changed from "conversations"
   .insert([{ user_id: userId || null }])
   .select()
   .single();
 
-// Line ~60: saveMessage function  
+// Line ~60: saveMessage function
 const { data, error } = await supabase
   .from("messages")
   .insert([
     {
-      chat_session_id: conversationId,  // May need to rename from conversation_id
+      chat_session_id: conversationId, // May need to rename from conversation_id
       // ... rest stays same
     },
   ])
@@ -267,15 +281,18 @@ const { data, error } = await supabase
 
 ### Option 1: Use OpenAI (If HF continues to fail)
 
-**Pros:** 
+**Pros:**
+
 - No network issues
 - More reliable
 - Better quality responses
 
 **Cons:**
+
 - Costs money per request
 
 **Steps:**
+
 1. Get OpenAI API key: https://platform.openai.com/api-keys
 2. Add to Builder.io Settings: `VITE_OPENAI_API_KEY`
 3. Restart dev server
@@ -284,14 +301,17 @@ const { data, error } = await supabase
 ### Option 2: Create Supabase Tables
 
 **Pros:**
+
 - Everything works end-to-end
 - Free database
 - Matches original design
 
 **Cons:**
+
 - Takes 5 minutes
 
 **Steps:**
+
 1. Copy SQL from above
 2. Paste in Supabase SQL Editor
 3. Click Run
@@ -302,6 +322,7 @@ const { data, error } = await supabase
 ## ✅ After Fixes
 
 ### Verify HuggingFace Works
+
 1. Go to `/chat` page
 2. Look for "Vicuna 🦙" in header
 3. Should show green dot
@@ -309,6 +330,7 @@ const { data, error } = await supabase
 5. Should get response
 
 ### Verify Supabase Works
+
 1. Send a message on `/chat`
 2. Go to Supabase Table Editor
 3. Click on conversations/chat_sessions table
@@ -321,12 +343,14 @@ const { data, error } = await supabase
 ## 🆘 If You're Still Stuck
 
 ### For HuggingFace Issues
+
 1. Check API key validity
 2. Try OpenAI instead
 3. Check network in DevTools (F12 → Network tab)
 4. Look for failed requests to api-inference.huggingface.co
 
 ### For Supabase Issues
+
 1. Check which tables actually exist
 2. Update code to match existing tables
 3. Or create missing tables
@@ -352,10 +376,10 @@ const { data, error } = await supabase
 
 ```javascript
 // Check HF API key
-import.meta.env.VITE_HUGGINGFACE_API_KEY
+import.meta.env.VITE_HUGGINGFACE_API_KEY;
 
 // Check Supabase URL
-import.meta.env.VITE_SUPABASE_URL
+import.meta.env.VITE_SUPABASE_URL;
 
 // Check config
 import { envConfig } from "@/lib/env-config";
@@ -366,10 +390,10 @@ console.log(envConfig);
 
 ## Summary
 
-| Error | Cause | Fix |
-|-------|-------|-----|
-| HF "Failed to fetch" | Invalid key or network | Renew API key or use OpenAI |
-| Supabase table missing | Tables not created | Create tables OR update code |
+| Error                  | Cause                  | Fix                          |
+| ---------------------- | ---------------------- | ---------------------------- |
+| HF "Failed to fetch"   | Invalid key or network | Renew API key or use OpenAI  |
+| Supabase table missing | Tables not created     | Create tables OR update code |
 
 ---
 

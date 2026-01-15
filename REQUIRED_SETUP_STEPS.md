@@ -9,6 +9,7 @@ The environment variables are already configured in the Docker development envir
 ## Step 1: Verify Environment Variables ✅ (Already Done)
 
 All 16 environment variables are already configured:
+
 - ✅ Supabase URL and keys
 - ✅ HuggingFace API key and model
 - ✅ Shopify credentials
@@ -79,6 +80,7 @@ ALTER TABLE user_intents ENABLE ROW LEVEL SECURITY;
 ```
 
 **Steps to execute:**
+
 1. Paste the SQL above into the SQL Editor
 2. Click **Run** (or press Ctrl+Enter)
 3. Should see: "Executed Successfully" message
@@ -122,6 +124,7 @@ CREATE POLICY "Allow public update to user_intents" ON user_intents
 ```
 
 **Steps:**
+
 1. Paste this SQL
 2. Click **Run**
 3. Should see success messages
@@ -135,8 +138,8 @@ The code calls a function to increment message count. Add this function:
 CREATE OR REPLACE FUNCTION increment_message_count(conversation_id UUID)
 RETURNS void AS $$
 BEGIN
-  UPDATE conversations 
-  SET total_messages = total_messages + 1 
+  UPDATE conversations
+  SET total_messages = total_messages + 1
   WHERE id = conversation_id;
 END;
 $$ LANGUAGE plpgsql;
@@ -146,6 +149,7 @@ GRANT EXECUTE ON FUNCTION increment_message_count(UUID) TO anon, authenticated;
 ```
 
 **Steps:**
+
 1. Paste this SQL
 2. Click **Run**
 3. Should see success message
@@ -172,11 +176,13 @@ After creating the tables:
 ### 3.1 Check Configuration Status Endpoint
 
 Open your browser and go to:
+
 ```
 http://localhost:8080/api/config-status
 ```
 
 **Expected response:**
+
 ```json
 {
   "environment": "development",
@@ -234,6 +240,7 @@ http://localhost:8080/api/config-status
 ### 4.2 Check Connection Status
 
 Look at the top-right of the chat header:
+
 - **Vicuna 🦙** with green dot = AI connected ✅
 - **Learning** with green dot = Database connected ✅
 
@@ -247,6 +254,7 @@ Look at the top-right of the chat header:
 ### 4.4 If Something Fails
 
 Check the browser console (F12) for error messages:
+
 - **"Supabase connection test failed"** = Database table issue
 - **"Invalid Supabase credentials"** = Environment variables issue
 - **"Rate limit exceeded"** = HuggingFace API issue
@@ -255,23 +263,24 @@ Check the browser console (F12) for error messages:
 
 ## Configuration Checklist
 
-| Item | Status | Action |
-|------|--------|--------|
-| Environment Variables Set | ✅ Done | None needed |
-| Supabase URL Configured | ✅ Done | Verify via config-status |
-| Supabase Project Created | ✅ Done | Exists already |
-| Conversations Table | ⚠️ PENDING | Create via SQL |
-| Messages Table | ⚠️ PENDING | Create via SQL |
-| User Intents Table | ⚠️ PENDING | Create via SQL |
-| RLS Policies | ⚠️ PENDING | Create via SQL |
-| Helper Function | ⚠️ PENDING | Create via SQL |
-| Test Chat | ⚠️ PENDING | Test after DB setup |
+| Item                      | Status     | Action                   |
+| ------------------------- | ---------- | ------------------------ |
+| Environment Variables Set | ✅ Done    | None needed              |
+| Supabase URL Configured   | ✅ Done    | Verify via config-status |
+| Supabase Project Created  | ✅ Done    | Exists already           |
+| Conversations Table       | ⚠️ PENDING | Create via SQL           |
+| Messages Table            | ⚠️ PENDING | Create via SQL           |
+| User Intents Table        | ⚠️ PENDING | Create via SQL           |
+| RLS Policies              | ⚠️ PENDING | Create via SQL           |
+| Helper Function           | ⚠️ PENDING | Create via SQL           |
+| Test Chat                 | ⚠️ PENDING | Test after DB setup      |
 
 ---
 
 ## Order of Steps
 
 ### FIRST: Create Supabase Tables (Critical)
+
 1. Go to Supabase → SQL Editor
 2. Copy & paste the "Create Tables" SQL
 3. Click Run
@@ -281,12 +290,14 @@ Check the browser console (F12) for error messages:
 7. Click Run
 
 ### SECOND: Verify Configuration
+
 1. Visit `http://localhost:8080/api/config-status`
 2. Should show all services as "✓ configured"
 3. Open DevTools Console
 4. Should see "📋 Environment Configuration" log
 
 ### THIRD: Test the Chat
+
 1. Go to `/chat` page
 2. Check status indicators are green
 3. Send a test message
@@ -299,18 +310,21 @@ Check the browser console (F12) for error messages:
 ### Supabase SQL Commands
 
 **Check if tables exist:**
+
 ```sql
-SELECT table_name FROM information_schema.tables 
+SELECT table_name FROM information_schema.tables
 WHERE table_schema = 'public';
 ```
 
 **Check table structure:**
+
 ```sql
-SELECT column_name, data_type FROM information_schema.columns 
+SELECT column_name, data_type FROM information_schema.columns
 WHERE table_name = 'conversations';
 ```
 
 **Delete a table (if you need to restart):**
+
 ```sql
 DROP TABLE IF EXISTS user_intents CASCADE;
 DROP TABLE IF EXISTS messages CASCADE;
@@ -322,24 +336,30 @@ DROP TABLE IF EXISTS conversations CASCADE;
 ## Troubleshooting
 
 ### Error: "Relation 'conversations' does not exist"
+
 **Cause:** Table not created yet
 **Fix:** Run the "Create Tables" SQL in Supabase SQL Editor
 
 ### Error: "Permission denied" or "violates row-level security"
+
 **Cause:** RLS policies not set or too restrictive
 **Fix:** Run the "RLS Policies" SQL to allow public access
 
 ### Error: "function increment_message_count does not exist"
+
 **Cause:** Helper function not created
 **Fix:** Run the "Helper Function" SQL
 
 ### AI Not Responding
+
 **Cause:** HuggingFace API key issue or rate limit
 **Fix:** Check `/api/config-status` endpoint - huggingface should show "✓ configured"
 
 ### Chat History Not Saving
+
 **Cause:** Supabase tables don't exist or RLS policies blocking access
-**Fix:** 
+**Fix:**
+
 1. Verify tables exist in Supabase Table Editor
 2. Check RLS policies are set to allow public access
 3. Check browser console for specific errors
@@ -374,11 +394,13 @@ These are already configured in your Docker environment. **No action needed:**
 ## Summary
 
 ### What's Already Done ✅
+
 - Environment variables configured in Docker
 - Code updated to use environment configuration
 - Development server running
 
 ### What You Need to Do ⚠️
+
 1. **Create Supabase database tables** (Most Important!)
    - conversations table
    - messages table

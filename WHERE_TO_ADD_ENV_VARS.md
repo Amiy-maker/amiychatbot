@@ -11,6 +11,7 @@ There are **2 places** where environment variables are handled:
 ### File: `client/lib/env-config.ts`
 
 **What to do:**
+
 1. Open the file: `client/lib/env-config.ts`
 2. Find the `envConfig` object
 3. Add your new variable
@@ -22,12 +23,12 @@ There are **2 places** where environment variables are handled:
 export const envConfig = {
   // Supabase Configuration
   supabase: { ... },
-  
+
   // AI Services Configuration
   huggingface: { ... },
-  
+
   // ... more config ...
-  
+
   // Application Configuration
   app: { ... },
 };
@@ -35,18 +36,19 @@ export const envConfig = {
 // AFTER - Add this section:
 export const envConfig = {
   // ... all existing config ...
-  
+
   // ✨ NEW: Email Configuration
   email: {
     gmailUser: import.meta.env.VITE_GMAIL_USER || "",
     gmailPassword: import.meta.env.VITE_GMAIL_PASSWORD || "",
   },
-  
+
   // ... rest of config ...
 };
 ```
 
 **Key Points:**
+
 - Variable name must start with `VITE_` (for client-side)
 - Use `import.meta.env.VITE_*` to read the value
 - Provide a default value using `|| "default"`
@@ -58,6 +60,7 @@ export const envConfig = {
 ### Location: Builder.io Settings → Environment Variables
 
 **What to do:**
+
 1. Click **[Settings](#open-settings)** (top navigation)
 2. Scroll to **Environment Variables** section
 3. Click **Add Variable**
@@ -77,6 +80,7 @@ Add Variable 2:
 ```
 
 **Screenshot Path:**
+
 ```
 Top Navigation
     ↓
@@ -92,6 +96,7 @@ Environment Variables section
 ## 📋 Complete Workflow - Adding a New Variable
 
 ### Step 1️⃣: Edit `client/lib/env-config.ts`
+
 ```typescript
 // Add to envConfig object
 myNewFeature: {
@@ -100,16 +105,20 @@ myNewFeature: {
 ```
 
 ### Step 2️⃣: Go to Settings
+
 Click [Settings](#open-settings) in Builder.io
 
 ### Step 3️⃣: Add Environment Variable
+
 - Name: `VITE_MY_NEW_SETTING`
 - Value: `your-actual-value`
 
 ### Step 4️⃣: Restart Dev Server
+
 - New variables take effect after restart
 
 ### Step 5️⃣: Use in Code
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 
@@ -147,35 +156,37 @@ export const envConfig = {
     url: import.meta.env.VITE_SUPABASE_URL || "",
     anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || "",
   },
-  
+
   huggingface: {
     apiKey: import.meta.env.VITE_HUGGINGFACE_API_KEY || "",
     model: import.meta.env.VITE_HUGGINGFACE_MODEL || "google/flan-t5-large",
   },
-  
+
   openai: {
     apiKey: import.meta.env.VITE_OPENAI_API_KEY || "",
   },
-  
+
   shopify: {
     storeDomain: import.meta.env.VITE_SHOPIFY_STORE_DOMAIN || "",
   },
-  
+
   admin: {
-    emails: (import.meta.env.VITE_ADMIN_EMAILS || "").split(",").filter(Boolean),
+    emails: (import.meta.env.VITE_ADMIN_EMAILS || "")
+      .split(",")
+      .filter(Boolean),
   },
-  
+
   support: {
     email: import.meta.env.VITE_SUPPORT_EMAIL || "support@mayinbrands.com",
     phone: import.meta.env.VITE_SUPPORT_PHONE || "",
     hours: import.meta.env.VITE_SUPPORT_HOURS || "",
   },
-  
+
   humanAgent: {
     availableHours: import.meta.env.VITE_HUMAN_AGENT_AVAILABLE_HOURS || "10-17",
     timezone: import.meta.env.VITE_HUMAN_AGENT_TIMEZONE || "Asia/Kolkata",
   },
-  
+
   app: {
     url: import.meta.env.VITE_APP_URL || "http://localhost:3000",
   },
@@ -208,9 +219,11 @@ All of these are already set in Builder.io Settings:
 ## 🔄 To Add a NEW Variable - Quick Steps
 
 ### 1. Edit Code
+
 **File:** `client/lib/env-config.ts`
 
 Add to the `envConfig` object:
+
 ```typescript
 myNewFeature: {
   setting: import.meta.env.VITE_MY_SETTING || "default",
@@ -218,12 +231,15 @@ myNewFeature: {
 ```
 
 ### 2. Set in Settings
+
 **Click:** [Settings](#open-settings)
-**Add:** 
+**Add:**
+
 - Name: `VITE_MY_SETTING`
 - Value: `actual-value`
 
 ### 3. Use in Components
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 const value = envConfig.myNewFeature.setting;
@@ -234,6 +250,7 @@ const value = envConfig.myNewFeature.setting;
 ## 📖 Examples - Different Types of Variables
 
 ### Example 1: API Key
+
 ```typescript
 // In env-config.ts
 myService: {
@@ -249,6 +266,7 @@ const key = envConfig.myService.apiKey;
 ```
 
 ### Example 2: Email Configuration
+
 ```typescript
 // In env-config.ts
 email: {
@@ -269,6 +287,7 @@ const password = envConfig.email.password;
 ```
 
 ### Example 3: Multiple Values
+
 ```typescript
 // In env-config.ts
 notification: {
@@ -293,19 +312,22 @@ const email = envConfig.notification.email;
 ## ⚠️ Important Rules
 
 ### Variable Name Format
+
 ```
 ✅ Correct:   VITE_MY_VARIABLE_NAME
 ❌ Wrong:     MY_VARIABLE_NAME (missing VITE_)
 ❌ Wrong:     vite_my_variable (lowercase)
 ```
 
-### Only Client-Side Variables Use VITE_
+### Only Client-Side Variables Use VITE\_
+
 ```
 ✅ Client (in code):  VITE_SUPABASE_URL
 ✅ Server (express):  GMAIL_USER (no VITE_ needed)
 ```
 
 ### Default Values Required
+
 ```
 ✅ Good:   import.meta.env.VITE_KEY || "default"
 ❌ Bad:    import.meta.env.VITE_KEY (might be undefined)
@@ -316,6 +338,7 @@ const email = envConfig.notification.email;
 ## 🔍 Verify Your Changes
 
 ### Check 1: Look in Browser Console
+
 ```javascript
 // Open F12 → Console
 import { envConfig } from "@/lib/env-config";
@@ -324,12 +347,14 @@ console.log(envConfig);
 ```
 
 ### Check 2: Visit Config Status
+
 ```
 http://localhost:8080/api/config-status
 // Shows which services are configured
 ```
 
 ### Check 3: Check in Code
+
 ```typescript
 // In your component
 console.log(envConfig.myNewFeature);
@@ -340,12 +365,12 @@ console.log(envConfig.myNewFeature);
 
 ## 🎯 Summary
 
-| Task | File | Action |
-|------|------|--------|
+| Task                 | File                       | Action                    |
+| -------------------- | -------------------------- | ------------------------- |
 | **Add new variable** | `client/lib/env-config.ts` | Add to `envConfig` object |
-| **Set value** | Builder.io Settings | Add Environment Variable |
-| **Use in code** | Any component | `import { envConfig }` |
-| **View all vars** | `.env.example` | Reference (don't edit) |
+| **Set value**        | Builder.io Settings        | Add Environment Variable  |
+| **Use in code**      | Any component              | `import { envConfig }`    |
+| **View all vars**    | `.env.example`             | Reference (don't edit)    |
 
 ---
 

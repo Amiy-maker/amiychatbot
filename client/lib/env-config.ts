@@ -28,7 +28,9 @@ export const envConfig = {
 
   // Admin & Support Configuration
   admin: {
-    emails: (import.meta.env.VITE_ADMIN_EMAILS || "").split(",").filter(Boolean),
+    emails: (import.meta.env.VITE_ADMIN_EMAILS || "")
+      .split(",")
+      .filter(Boolean),
   },
 
   support: {
@@ -69,7 +71,7 @@ export function validateEnv() {
 
   if (!envConfig.huggingface.apiKey && !envConfig.openai.apiKey) {
     errors.push(
-      "At least one AI service must be configured: VITE_HUGGINGFACE_API_KEY or VITE_OPENAI_API_KEY"
+      "At least one AI service must be configured: VITE_HUGGINGFACE_API_KEY or VITE_OPENAI_API_KEY",
     );
   }
 

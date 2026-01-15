@@ -5,6 +5,7 @@ This document explains how environment variables are configured and used in the 
 ## Overview
 
 The application uses environment variables to configure:
+
 - **Supabase**: Database and authentication
 - **AI Services**: Hugging Face or OpenAI for conversational AI
 - **Shopify**: E-commerce integration
@@ -16,6 +17,7 @@ The application uses environment variables to configure:
 ### Required Variables
 
 #### Supabase (REQUIRED)
+
 ```
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key-here
@@ -23,6 +25,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 ```
 
 **How to get these:**
+
 1. Go to https://supabase.com
 2. Create/select your project
 3. Go to Settings → API
@@ -32,23 +35,27 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
 #### AI Services (Choose at least one)
 
 **Option 1: Hugging Face Inference API**
+
 ```
 VITE_HUGGINGFACE_API_KEY=hf_your_api_key_here
 VITE_HUGGINGFACE_MODEL=google/flan-t5-large
 ```
 
 **How to get Hugging Face API Key:**
+
 1. Go to https://huggingface.co
 2. Sign up/login
 3. Go to Settings → Access Tokens
 4. Create a new token with "read" permissions
 
 **Option 2: OpenAI API**
+
 ```
 VITE_OPENAI_API_KEY=sk_your_api_key_here
 ```
 
 **How to get OpenAI API Key:**
+
 1. Go to https://platform.openai.com
 2. Sign up/login
 3. Go to API Keys
@@ -57,23 +64,27 @@ VITE_OPENAI_API_KEY=sk_your_api_key_here
 ### Optional Variables
 
 #### Shopify
+
 ```
 VITE_SHOPIFY_STORE_DOMAIN=your-store.myshopify.com
 SHOPIFY_ADMIN_API_TOKEN=shpat_your_token_here
 ```
 
 #### Gmail (for email notifications)
+
 ```
 GMAIL_USER=your-email@gmail.com
 GMAIL_APP_PASSWORD=your-app-password-here
 ```
 
 **How to get Gmail App Password:**
+
 1. Enable 2-Step Verification on your Google Account
 2. Go to Google Account → Security → App passwords
 3. Create a new app password for "Mail" and "Windows/Mac/Linux"
 
 #### Admin & Support
+
 ```
 VITE_ADMIN_EMAILS=admin1@example.com,admin2@example.com
 VITE_SUPPORT_EMAIL=support@example.com
@@ -82,12 +93,14 @@ VITE_SUPPORT_HOURS=Monday-Friday, 9 AM - 5 PM IST
 ```
 
 #### Human Agent
+
 ```
 VITE_HUMAN_AGENT_AVAILABLE_HOURS=10-17
 VITE_HUMAN_AGENT_TIMEZONE=Asia/Kolkata
 ```
 
 #### Application
+
 ```
 VITE_APP_URL=http://localhost:3000
 ```
@@ -134,6 +147,7 @@ For production deployment:
 ## Accessing Variables in Code
 
 ### In React Components/Client Code
+
 ```typescript
 import { envConfig } from "@/lib/env-config";
 
@@ -143,6 +157,7 @@ const supportEmail = envConfig.support.email;
 ```
 
 ### In Server Code
+
 ```typescript
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const gmailUser = process.env.GMAIL_USER;
@@ -163,17 +178,20 @@ This is automatically called in development mode to help catch configuration iss
 ## Troubleshooting
 
 ### "VITE_SUPABASE_URL is not set"
+
 - Make sure the environment variable is configured in Builder.io settings
 - Restart the dev server after setting variables
 - Check that the variable name matches exactly (case-sensitive)
 
 ### "VITE_HUGGINGFACE_API_KEY is not configured"
+
 - Verify your Hugging Face API key is set correctly
 - Make sure there are no extra spaces or quotes
 - Check that the API key is valid (hasn't expired)
 - You can test the connection in the Chat page
 
 ### "Invalid Supabase credentials"
+
 - Verify the URL format: `https://your-project.supabase.co`
 - Make sure the anon key is correct and hasn't been regenerated
 - Check that the Supabase project is active
